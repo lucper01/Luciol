@@ -1,6 +1,6 @@
 # Luciol
 
-![Luciol — identité spectrale](spectral.webp)
+![Luciol — une luciole dans la lumière](firefly.webp)
 
 [**Découvrir la musique ↗**](https://lucper01.github.io/Luciol/) · [Espace artiste](https://lucper01.github.io/Luciol/publish.html)
 
