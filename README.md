@@ -1,5 +1,9 @@
 # Luciol
 
+![Luciol — photographie nocturne](hero.webp)
+
+[**Découvrir la musique ↗**](https://lucper01.github.io/Luciol/) · [Espace artiste](https://lucper01.github.io/Luciol/publish.html)
+
 Un espace d'écoute indépendant pour publier et partager les albums, EP et singles de Luciol. La vitrine est responsive, avec un lecteur continu, recherche, pages d’albums partageables, lecture aléatoire et file d’attente.
 
 ## Publication
