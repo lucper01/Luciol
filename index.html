@@ -2,9 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111310"><meta name="description" content="Luciol — retrouvez les albums et les morceaux de Luciol.">
-<title>Luciol — Musique</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<meta name="theme-color" content="#0b0d0a"><meta name="description" content="Luciol — retrouvez les albums et les morceaux de Luciol.">
+<title>Luciol — Musique</title><link rel="preload" href="hero.webp" as="image"><link rel="preload" href="fonts/luciol-display.woff" as="font" type="font/woff" crossorigin><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=2.1">
+<script src="app.js?v=2.1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -15,16 +15,16 @@
 </div></header>
 <main id="main">
 <section class="hero" id="accueil">
-<div class="hero-copy"><p class="kicker"><span class="status-light"></span> Musique indépendante</p><h1>Luciol<span>.</span></h1><p class="hero-description">Un espace pour écouter et découvrir ma musique.</p><div class="hero-actions"><a class="button primary" href="#discographie">Explorer la discographie <span aria-hidden="true">↗</span></a><button type="button" class="button secondary" id="heroListen" hidden>▶ Écouter la dernière sortie</button></div></div>
-<div class="hero-art" id="heroArt" aria-hidden="true"><div class="halo halo-1"></div><div class="halo halo-2"></div><div class="halo halo-3"></div><div class="light-core"></div></div>
+<div class="hero-copy"><p class="kicker"><span class="status-light"></span> Discographie officielle</p><h1>Luciol<span>.</span></h1><p class="hero-description">Des morceaux à découvrir, des albums à écouter.</p><div class="hero-actions"><a class="button primary" href="#discographie">Explorer la discographie <span aria-hidden="true">↓</span></a><button type="button" class="button secondary" id="heroListen" hidden><span aria-hidden="true">▶</span> Dernière sortie</button></div></div>
+<div class="hero-art" id="heroArt" aria-hidden="true"><span class="firefly f1"></span><span class="firefly f2"></span><span class="firefly f3"></span></div><a id="latestRelease" class="latest-release" hidden><div id="latestCover" class="latest-art"></div><div class="latest-meta"><span>Dernière sortie</span><strong id="latestTitle"></strong><small id="latestInfo"></small></div><span class="latest-arrow" aria-hidden="true">↗</span></a>
 </section>
 <section class="section" id="discographie" aria-labelledby="discographyTitle">
-<div class="section-heading"><div><h2 id="discographyTitle">Discographie</h2><p id="releaseCount" class="muted" aria-live="polite"></p></div><div class="view-controls" id="catalogControls" hidden><label class="sr-only" for="catalogSearch">Rechercher une sortie ou un titre</label><input id="catalogSearch" type="search" placeholder="Rechercher…" autocomplete="off"><select id="sortReleases" aria-label="Trier les sorties"><option value="recent">Plus récentes</option><option value="oldest">Plus anciennes</option><option value="title">Titre A–Z</option></select></div></div>
+<div class="section-heading"><div><h2 id="discographyTitle">Discographie<span class="heading-dot">.</span></h2><p id="releaseCount" class="muted" aria-live="polite"></p></div><div class="view-controls" id="catalogControls" hidden><label class="sr-only" for="catalogSearch">Rechercher une sortie ou un titre</label><input id="catalogSearch" type="search" placeholder="Rechercher…" autocomplete="off"><select id="sortReleases" aria-label="Trier les sorties"><option value="recent">Plus récentes</option><option value="oldest">Plus anciennes</option><option value="title">Titre A–Z</option></select></div></div>
 <div id="releaseTypes" class="filters" aria-label="Type de sortie" hidden><button type="button" data-type="all" aria-pressed="true">Tout</button><button type="button" data-type="album" aria-pressed="false">Albums</button><button type="button" data-type="ep" aria-pressed="false">EP</button><button type="button" data-type="single" aria-pressed="false">Singles</button></div>
 <div id="releases" class="release-grid" aria-live="polite"><div class="empty-state"><span class="loading-light"></span><p>Chargement de la discographie…</p></div></div>
 </section>
 <section class="section album-detail" id="albumDetail" hidden aria-labelledby="albumTitle"><div id="albumContent"></div></section>
-<section class="section" id="titres" aria-labelledby="tracksTitle" hidden><div class="section-heading"><div><h2 id="tracksTitle">Tous les titres</h2><p id="trackCount" class="muted"></p></div><button type="button" id="playAll" class="button secondary">▶ Tout écouter</button></div><div class="track-list" id="allTracks"></div></section>
+<section class="section" id="titres" aria-labelledby="tracksTitle" hidden><div class="section-heading"><div><h2 id="tracksTitle">Tous les titres<span class="heading-dot">.</span></h2><p id="trackCount" class="muted"></p></div><button type="button" id="playAll" class="button secondary">▶ Tout écouter</button></div><div class="track-list" id="allTracks"></div></section>
 <footer class="site-footer"><span class="footer-brand">luciol<span>.</span></span><span>© <span id="year"></span> Luciol</span></footer>
 </main>
 <footer class="player" id="player" aria-label="Lecteur audio" hidden>
