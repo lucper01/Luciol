@@ -1,6 +1,6 @@
 # Luciol
 
-![Luciol — photographie nocturne](hero.webp)
+![Luciol — identité spectrale](spectral.webp)
 
 [**Découvrir la musique ↗**](https://lucper01.github.io/Luciol/) · [Espace artiste](https://lucper01.github.io/Luciol/publish.html)
 
@@ -23,3 +23,4 @@ Les données locales du Studio V1.1 n'ont pas été migrées ni effacées ; cett
 ## Développement
 
 Servir ce dossier avec un serveur HTTP local, par exemple `python3 -m http.server 8000`. La page publique charge `catalog.json` et les médias relatifs dans `music/`. Aucun compte visiteur, analyse d’audience ni bibliothèque JavaScript externe n'est nécessaire.
+
