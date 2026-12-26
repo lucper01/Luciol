@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071119">
+  <meta name="description" content="Luciol - musique, albums et studio nocturne.">
+  <title>Luciol - Musique & Studio</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Manrope:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg:#050b10;
+  --bg2:#071119;
+  --panel:rgba(13,25,33,.78);
+  --panel-strong:#0d1820;
+  --line:rgba(230,255,214,.12);
+  --line-strong:rgba(230,255,214,.24);
+  --text:#eef6eb;
+  --muted:#8fa39b;
+  --glow:#d9ff8f;
+  --glow2:#9bffb5;
+  --warm:#f7e8a0;
+  --danger:#ff7f8b;
+  --sidebar:230px;
+  --player:82px;
+  --radius:20px;
+  --shadow:0 30px 80px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+ radial-gradient(circle at 72% 15%,rgba(106,158,111,.08),transparent 28%),
+ radial-gradient(circle at 30% 70%,rgba(143,190,104,.05),transparent 32%),
+ linear-gradient(160deg,var(--bg),#020508 80%);
+ color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+body.soft-night{--bg:#09131b;--bg2:#0e1b24;--panel:rgba(20,34,43,.82)}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+button{color:inherit}
+#fireflies{position:fixed;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none}
+.night-vignette{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(circle at 50% 40%,transparent 0 50%,rgba(0,0,0,.45) 100%)}
+.sidebar{position:fixed;inset:0 auto var(--player) 0;width:var(--sidebar);padding:38px 26px 24px;border-right:1px solid var(--line);background:linear-gradient(180deg,rgba(7,17,25,.88),rgba(4,9,13,.78));backdrop-filter:blur(18px);z-index:30;display:flex;flex-direction:column}
+.brand{position:relative;display:inline-flex;align-items:center;width:max-content;margin:0 0 42px}
+.brand-word{font:600 20px/1 Manrope,sans-serif;letter-spacing:.34em}
+.brand-orbit{width:7px;height:7px;border-radius:50%;background:var(--glow);box-shadow:0 0 8px var(--glow),0 0 22px var(--glow);position:absolute;right:-12px;top:-5px;animation:blink 3.8s ease-in-out infinite}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav-label{text-transform:uppercase;letter-spacing:.18em;font-size:10px;color:#697e78;margin:22px 10px 8px}
+.nav a{padding:10px 12px;border-radius:10px;color:#9eafa9;font-size:14px;transition:.2s}
+.nav a:hover,.nav a.active{background:rgba(217,255,143,.07);color:var(--text)}
+.nav a.active{box-shadow:inset 2px 0 0 var(--glow)}
+.sidebar-bottom{margin-top:auto;display:flex;gap:8px}
+.icon-btn{border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:12px;width:42px;height:42px;cursor:pointer}
+.icon-btn:hover{border-color:var(--line-strong);background:rgba(217,255,143,.06)}
+.icon-btn.small{width:32px;height:32px;border-radius:9px}
+.mobile-header{display:none}
+#app{margin-left:var(--sidebar);padding:0 5.2vw calc(var(--player) + 72px);min-height:100vh}
+.view{display:none;max-width:1500px;margin:0 auto;padding-top:72px;animation:fadeUp .45s ease both}
+.view.active{display:block}
+.hero{min-height:68vh;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:60px}
+.eyebrow{text-transform:uppercase;letter-spacing:.25em;color:#91a597;font-size:11px;margin:0 0 12px}
+.hero h1,.page-intro h1,.studio-topbar h1,.about-copy h1{font:500 clamp(62px,9vw,150px)/.83 Manrope,sans-serif;letter-spacing:.08em;margin:0}
+.hero-line{max-width:610px;color:#b7c5bf;font-size:18px;line-height:1.7;margin:30px 0}
+.hero-actions,.studio-actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn{border-radius:999px;border:1px solid var(--line);padding:12px 18px;background:rgba(255,255,255,.03);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+.btn:hover{transform:translateY(-1px);border-color:var(--line-strong)}
+.btn.primary{background:var(--glow);color:#0c1513;border-color:transparent;font-weight:600;box-shadow:0 0 30px rgba(217,255,143,.12)}
+.btn.ghost{background:rgba(255,255,255,.025)}
+.btn.tiny{padding:7px 11px;font-size:12px}
+.btn.danger{border-color:rgba(255,127,139,.25);color:#ffadb5;background:rgba(255,127,139,.05)}
+.hero-orb{width:min(38vw,510px);aspect-ratio:1;margin:auto;position:relative;display:grid;place-items:center}
+.orb-core{width:13%;aspect-ratio:1;border-radius:50%;background:#f5ffd6;box-shadow:0 0 18px #f1ffbd,0 0 60px rgba(217,255,143,.85),0 0 180px rgba(126,255,153,.18);animation:pulse 4s ease-in-out infinite}
+.orb-ring{position:absolute;border:1px solid rgba(217,255,143,.12);border-radius:50%}
+.r1{inset:25%}.r2{inset:9%;animation:slowspin 18s linear infinite}
+.r2:after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--glow);box-shadow:0 0 12px var(--glow);top:22%;right:4%}
+.orb-speck{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--glow);box-shadow:0 0 10px var(--glow)}
+.s1{left:13%;top:31%;animation:float 5s ease-in-out infinite}.s2{right:12%;bottom:24%;animation:float 7s ease-in-out infinite reverse}.s3{left:30%;bottom:8%;animation:float 6s ease-in-out infinite}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin:40px 0 24px}
+.section-head.compact{margin:0 0 18px}
+.section-head h2,.portal-card h2,.mixer-section h2{font:500 34px/1.1 Manrope,sans-serif;margin:0}
+.text-link{color:#aebdb6;font-size:13px}
+.album-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.album-grid.large{grid-template-columns:repeat(4,minmax(0,1fr))}
+.album-card{position:relative;min-width:0}
+.album-cover{aspect-ratio:1;border-radius:18px;overflow:hidden;position:relative;border:1px solid var(--line);background:
+ radial-gradient(circle at 68% 25%,rgba(217,255,143,.2),transparent 12%),
+ radial-gradient(circle at 35% 60%,rgba(82,131,101,.18),transparent 23%),
+ linear-gradient(145deg,#0f2026,#060b10 70%);box-shadow:var(--shadow)}
+.album-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.album-cover.placeholder:after{content:"LUCIOL";position:absolute;left:18px;bottom:16px;letter-spacing:.22em;font-size:12px;color:rgba(238,246,235,.7)}
+.album-play{position:absolute;right:15px;bottom:15px;width:46px;height:46px;border:0;border-radius:50%;background:var(--glow);color:#0b1311;cursor:pointer;opacity:0;transform:translateY(6px);transition:.2s}
+.album-cover:hover .album-play{opacity:1;transform:none}
+.album-info{padding:15px 3px}
+.album-info strong{display:block;font:500 17px Manrope,sans-serif;margin-bottom:6px}
+.album-info span{color:var(--muted);font-size:12px}
+.portal-card{margin:90px 0 20px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(120deg,rgba(217,255,143,.055),rgba(10,18,24,.55));padding:38px;display:flex;justify-content:space-between;align-items:center;gap:30px}
+.portal-card p:not(.eyebrow){color:#aab9b2;max-width:700px;line-height:1.65}
+.page-intro{padding:6vh 0 40px;max-width:900px}
+.page-intro h1{font-size:clamp(60px,8vw,120px)}
+.page-intro>p:last-child{color:#aab8b2;font-size:17px;line-height:1.6}
+.page-intro.split{max-width:none;display:flex;justify-content:space-between;align-items:end}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.chip{border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.02);color:#a4b4ad;padding:8px 13px;font-size:12px;cursor:pointer}
+.chip.active,.chip:hover{background:rgba(217,255,143,.08);color:var(--text);border-color:var(--line-strong)}
+.track-list{border-top:1px solid var(--line)}
+.pub-track{display:grid;grid-template-columns:52px minmax(0,1fr) 1fr 90px 44px;align-items:center;gap:16px;padding:13px 6px;border-bottom:1px solid var(--line)}
+.pub-track:hover{background:rgba(217,255,143,.025)}
+.pub-track-cover{width:46px;height:46px;border-radius:9px;background:linear-gradient(145deg,#17322c,#080e13);background-size:cover;background-position:center}
+.pub-track small,.pub-track .duration{color:var(--muted)}
+.plain-btn{border:0;background:none;cursor:pointer;color:#b5c3bd}
+.badge{font:500 10px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#152017;background:var(--glow);padding:5px 8px;border-radius:99px;vertical-align:middle}
+.studio-view{max-width:none}
+.studio-topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-bottom:18px}
+.studio-topbar h1{font-size:clamp(46px,6vw,82px)}
+.privacy-note{border:1px solid var(--line);background:rgba(217,255,143,.035);padding:10px 14px;border-radius:12px;color:#99aaa2;font-size:12px;display:flex;gap:9px;align-items:center;margin-bottom:16px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--glow);box-shadow:0 0 9px var(--glow)}
+.studio-shell{display:grid;grid-template-columns:235px minmax(520px,1fr) 250px;min-height:600px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:rgba(4,10,14,.68);box-shadow:var(--shadow)}
+.studio-library,.inspector{padding:15px;background:rgba(11,21,28,.74)}
+.studio-library{border-right:1px solid var(--line)}
+.inspector{border-left:1px solid var(--line)}
+.panel-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.panel-title h3{font:500 13px Manrope,sans-serif;letter-spacing:.04em;margin:0}
+.drop-zone{border:1px dashed rgba(217,255,143,.22);border-radius:14px;padding:18px 12px;text-align:center;background:rgba(217,255,143,.025);display:flex;flex-direction:column;gap:7px;outline:none}
+.drop-zone.drag{background:rgba(217,255,143,.08);border-color:var(--glow)}
+.drop-zone strong{font-size:12px}.drop-zone span{font-size:10px;color:#71857d}
+.library-groups{margin-top:15px;max-height:440px;overflow:auto}
+.lib-group{margin-bottom:14px}
+.lib-group-title{display:flex;justify-content:space-between;color:#758b82;text-transform:uppercase;letter-spacing:.12em;font-size:9px;margin-bottom:5px}
+.lib-track{display:flex;align-items:center;gap:8px;padding:8px;border-radius:9px;font-size:11px;color:#afbeb7;cursor:pointer}
+.lib-track:hover,.lib-track.active{background:rgba(217,255,143,.06);color:var(--text)}
+.lib-dot{width:7px;height:7px;border-radius:50%;background:var(--glow)}
+.arranger{min-width:0;background:#070f14}
+.transport{height:53px;padding:8px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;background:rgba(13,24,31,.9)}
+.transport-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.025);cursor:pointer}
+.transport-btn.main{background:var(--glow);color:#0c1412;border-color:transparent}
+.transport-time{font:500 12px ui-monospace,SFMono-Regular,Consolas,monospace;color:#b8c8c1;margin-left:5px}
+.transport-spacer{flex:1}
+.compact-control,.compact-check{font-size:10px;color:#8ca098;display:flex;align-items:center;gap:7px}
+.compact-control input{width:75px}
+.timeline-wrap{overflow:auto;height:547px}
+.timeline-ruler{height:30px;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);background:#091218;min-width:100%;background-image:linear-gradient(90deg,rgba(217,255,143,.1) 1px,transparent 1px);background-size:90px 100%}
+.ruler-label{position:absolute;top:8px;font:9px ui-monospace,monospace;color:#6f817a;transform:translateX(3px)}
+.timeline-tracks{position:relative;min-height:calc(100% - 30px);min-width:100%}
+.empty-studio{height:100%;min-height:450px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#64756e;text-align:center;position:relative}
+.empty-studio h3{font:500 18px Manrope,sans-serif;margin:0 0 8px;color:#82958c}
+.empty-studio p{font-size:11px}
+.empty-glow{width:6px;height:6px;border-radius:50%;background:var(--glow);box-shadow:0 0 35px 15px rgba(217,255,143,.13);margin-bottom:30px}
+.track-row{height:82px;position:relative;border-bottom:1px solid rgba(230,255,214,.07);min-width:100%}
+.track-lane{position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(230,255,214,.028) 1px,transparent 1px);background-size:90px 100%}
+.clip{position:absolute;top:9px;height:64px;min-width:36px;border:1px solid rgba(217,255,143,.23);border-radius:10px;background:linear-gradient(180deg,rgba(83,116,91,.43),rgba(29,54,48,.45));overflow:hidden;cursor:grab;box-shadow:0 4px 15px rgba(0,0,0,.15)}
+.clip.selected{border-color:var(--glow);box-shadow:0 0 0 1px rgba(217,255,143,.18),0 0 22px rgba(217,255,143,.07)}
+.clip:active{cursor:grabbing}
+.clip-title{position:absolute;top:5px;left:8px;right:8px;font-size:9px;color:#d9e6dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+.wave-canvas{position:absolute;inset:19px 0 0;width:100%;height:45px;opacity:.68}
+.playhead{position:absolute;top:0;bottom:0;width:1px;background:var(--glow);box-shadow:0 0 8px rgba(217,255,143,.5);z-index:4;pointer-events:none}
+.inspector-empty{color:#72867e;font-size:11px;line-height:1.6;padding:15px 2px}
+.hidden{display:none!important}
+.inspector-controls{display:flex;flex-direction:column;gap:14px}
+.inspector-controls label{display:flex;flex-direction:column;gap:6px;color:#8ea097;font-size:10px}
+.inspector-controls label output{float:right;color:#c6d4cd}
+.inspector-controls input[type=text]{border:1px solid var(--line);background:#091218;color:var(--text);padding:8px 9px;border-radius:8px}
+input[type=range]{accent-color:var(--glow)}
+.inspector-buttons{display:flex;gap:7px;margin-top:6px}
+.mixer-section{padding:45px 0 20px}
+.mixer{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}
+.channel{width:118px;min-width:118px;height:280px;border:1px solid var(--line);border-radius:15px;background:rgba(12,22,29,.78);padding:12px 10px;display:flex;flex-direction:column;align-items:center}
+.channel-name{font-size:10px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.channel-fader{writing-mode:vertical-lr;direction:rtl;width:25px;height:135px;margin:15px 0}
+.channel-value{font:9px ui-monospace,monospace;color:#82958d}
+.channel-buttons{display:flex;gap:5px;margin-top:auto}
+.channel-buttons button{width:27px;height:25px;border-radius:7px;border:1px solid var(--line);background:transparent;font-size:9px;cursor:pointer}
+.channel-buttons button.active{background:var(--glow);color:#0a1311}
+.master-channel{border-color:rgba(217,255,143,.25)}
+.about-layout{min-height:75vh;display:grid;grid-template-columns:minmax(300px,.8fr) 1.2fr;gap:7vw;align-items:center}
+.artist-portrait{aspect-ratio:4/5;border-radius:28px;border:1px solid var(--line);overflow:hidden;position:relative;box-shadow:var(--shadow)}
+.placeholder-portrait{display:grid;place-items:center;color:#74877e;font-size:12px;background:radial-gradient(circle at 65% 30%,rgba(217,255,143,.16),transparent 10%),linear-gradient(145deg,#12232b,#050a0e)}
+.portrait-glow{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--glow);box-shadow:0 0 50px 17px rgba(217,255,143,.14);top:23%;right:25%}
+.about-copy h1{font-size:clamp(58px,7vw,105px)}
+.about-copy .lead{font-size:20px;line-height:1.65;color:#c8d4cf}
+.about-copy>p:not(.eyebrow):not(.lead){color:#9aaba4;line-height:1.8}
+.about-facts{margin-top:38px;border-top:1px solid var(--line)}
+.about-facts div{padding:15px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px}
+.about-facts span{color:#74877f;font-size:11px}.about-facts strong{font-size:12px;font-weight:500}
+.fragments-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:200px;gap:15px}
+.fragment{border:1px solid var(--line);border-radius:18px;background:radial-gradient(circle at 70% 30%,rgba(217,255,143,.08),transparent 20%),linear-gradient(145deg,#102028,#060b0f);padding:16px;display:flex;align-items:flex-end;color:#83958d;font-size:11px}
+.fragment.tall{grid-row:span 2}.fragment.wide{grid-column:span 2}
+.project-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.project-card{border:1px solid var(--line);background:rgba(12,22,29,.66);border-radius:18px;padding:20px;min-height:180px;display:flex;flex-direction:column;gap:10px}
+.project-card h3{font:500 18px Manrope,sans-serif;margin:0}
+.project-card p{font-size:11px;color:#83968d;margin:0}
+.project-card .project-actions{margin-top:auto;display:flex;gap:8px}
+.player{position:fixed;left:0;right:0;bottom:0;height:var(--player);z-index:50;border-top:1px solid var(--line);background:rgba(5,12,17,.92);backdrop-filter:blur(22px);display:grid;grid-template-columns:50px minmax(130px,230px) 1fr 190px;align-items:center;gap:14px;padding:10px 24px}
+.player-cover{width:50px;height:50px;border-radius:10px;background:radial-gradient(circle at 70% 30%,rgba(217,255,143,.22),transparent 14%),linear-gradient(145deg,#163028,#060b0f);background-size:cover;background-position:center}
+.player-meta{min-width:0}.player-meta strong,.player-meta span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.player-meta strong{font-size:12px}.player-meta span{font-size:10px;color:#75887f;margin-top:4px}
+.player-center{max-width:680px;width:100%;margin:auto}
+.player-buttons{display:flex;justify-content:center;align-items:center;gap:13px;height:28px}
+.player-play{width:31px;height:31px;border:0;border-radius:50%;background:var(--glow);color:#0b1512;cursor:pointer}
+.progress-line{display:grid;grid-template-columns:35px 1fr 35px;gap:8px;align-items:center;font-size:9px;color:#74877e}
+.progress-line input{width:100%}
+.player-volume{display:flex;align-items:center;gap:9px}.player-volume input{width:120px}
+.toast{position:fixed;right:24px;bottom:calc(var(--player) + 22px);z-index:100;background:#15241d;color:#eaffdf;border:1px solid rgba(217,255,143,.2);padding:11px 15px;border-radius:12px;font-size:12px;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:none}
+.release-manager{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,.55fr);gap:20px;align-items:start}
+.release-editor,.release-library-panel{border:1px solid var(--line);border-radius:22px;background:rgba(9,18,24,.72);padding:22px;box-shadow:var(--shadow)}
+.release-panel-title{align-items:flex-start}.release-panel-title h2{margin:0;font:500 24px/1.1 Manrope,sans-serif}
+.release-form-grid{display:grid;grid-template-columns:minmax(210px,300px) minmax(0,1fr);gap:24px}
+.cover-column{min-width:0}.cover-picker{display:block;cursor:pointer;outline:none}.cover-picker:focus-visible .cover-preview{box-shadow:0 0 0 2px var(--glow)}
+.cover-preview{aspect-ratio:1;display:grid;place-items:center;border:1px dashed var(--line-strong);border-radius:18px;background:radial-gradient(circle at 68% 28%,rgba(217,255,143,.14),transparent 15%),linear-gradient(145deg,#102129,#050a0e);background-size:cover;background-position:center;overflow:hidden;color:#788b83;text-align:center;font-size:12px;padding:16px}
+.cover-preview.has-image span{display:none}.cover-actions{display:flex;gap:8px;margin-top:10px}.field-help{font-size:10px;line-height:1.5;color:#70847b;margin:10px 0 0}
+.release-fields{display:flex;flex-direction:column;gap:14px}.release-fields label{display:flex;flex-direction:column;gap:7px;font-size:11px;color:#8fa198}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.release-fields input,.release-fields select,.release-fields textarea{width:100%;border:1px solid var(--line);background:#091218;color:var(--text);padding:11px 12px;border-radius:10px;outline:none}.release-fields textarea{resize:vertical;min-height:110px}.release-fields input:focus,.release-fields select:focus,.release-fields textarea:focus{border-color:var(--line-strong);box-shadow:0 0 0 2px rgba(217,255,143,.05)}
+.release-track-import{margin-top:28px}.release-tracks-head{align-items:center}.release-drop{border:1px dashed rgba(217,255,143,.23);border-radius:14px;padding:22px;text-align:center;background:rgba(217,255,143,.025);display:flex;flex-direction:column;gap:6px;color:#9eb0a7;cursor:pointer}.release-drop.drag{background:rgba(217,255,143,.08);border-color:var(--glow)}.release-drop span{font-size:10px;color:#71847c}
+.release-track-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}.release-track-empty{padding:18px;border:1px solid var(--line);border-radius:12px;color:#71847c;font-size:11px;text-align:center}
+.release-track-row{display:grid;grid-template-columns:34px minmax(0,1fr) 90px auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px;background:rgba(255,255,255,.015)}.track-index{width:27px;height:27px;border-radius:8px;background:rgba(217,255,143,.07);display:grid;place-items:center;font:10px ui-monospace,monospace;color:#aabbb3}.release-track-meta{min-width:0}.release-track-meta input{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;color:var(--text);padding:5px 3px;outline:none;font-size:12px}.release-track-meta input:focus{border-bottom-color:var(--line-strong)}.release-track-meta small{display:block;color:#71847c;padding:2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.release-track-duration{font:10px ui-monospace,monospace;color:#8da097;text-align:right}.release-track-buttons{display:flex;gap:5px}.release-track-buttons button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;color:#aab9b2;cursor:pointer}.release-track-buttons button:hover{border-color:var(--line-strong);color:var(--text)}
+.release-savebar{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:15px}.save-state{font-size:10px;color:#74877f}.release-actions{display:flex;gap:8px;flex-wrap:wrap}
+.library-explainer{font-size:11px;line-height:1.6;color:#7f9389;margin:0 0 14px}.local-release-list{display:flex;flex-direction:column;gap:10px}.local-release-card{display:grid;grid-template-columns:62px minmax(0,1fr);gap:11px;padding:10px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.015)}.local-release-cover{width:62px;aspect-ratio:1;border-radius:10px;background:linear-gradient(145deg,#17322c,#080e13);background-size:cover;background-position:center}.local-release-info{min-width:0}.local-release-info strong{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.local-release-info small{font-size:9px;color:#788b82}.local-release-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.local-release-actions .btn{padding:6px 8px;font-size:9px}.publication-note{margin-top:18px}.storage-meter{margin:0 0 14px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:10px;color:#8da097;background:rgba(217,255,143,.025)}
+.metadata-auto-note{border:1px solid rgba(217,255,143,.16);background:rgba(217,255,143,.035);border-radius:12px;padding:12px 13px;color:#8fa39a;font-size:10px;line-height:1.6}.metadata-auto-note strong{display:block;color:#d7e7df;font-size:11px;margin-bottom:3px}.tag-badge{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 6px;border-radius:999px;border:1px solid rgba(217,255,143,.14);background:rgba(217,255,143,.035);color:#9daf9f;font-size:8px;vertical-align:middle}.tag-badge.native{color:#d8efc5;border-color:rgba(217,255,143,.25)}
+.album-open{margin-top:7px;border:0;background:none;color:#aebdb6;padding:0;font-size:10px;cursor:pointer}.album-open:hover{color:var(--text)}
+.album-dialog{width:min(920px,calc(100vw - 32px));max-height:88vh;border:1px solid var(--line-strong);border-radius:24px;padding:0;background:#081118;color:var(--text);box-shadow:0 40px 110px rgba(0,0,0,.62)}.album-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}.dialog-close{position:absolute;right:14px;top:14px;z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(7,15,20,.78);color:var(--text);font-size:22px;cursor:pointer}.album-detail{display:grid;grid-template-columns:minmax(250px,.7fr) 1.3fr;gap:30px;padding:30px}.album-detail-cover{aspect-ratio:1;border-radius:18px;border:1px solid var(--line);background:linear-gradient(145deg,#17322c,#080e13);background-size:cover;background-position:center}.album-detail h2{font:500 36px/1.05 Manrope,sans-serif;margin:4px 0 8px}.album-detail-copy{color:#91a49a;font-size:12px;line-height:1.7}.album-detail-tracks{margin-top:22px;border-top:1px solid var(--line)}.album-detail-track{display:grid;grid-template-columns:28px minmax(0,1fr) 60px 34px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.album-detail-track span,.album-detail-track small{font-size:11px}.album-detail-track small{color:#7c9086}.album-detail-track button{border:0;background:none;color:var(--text);cursor:pointer}
+@keyframes pulse{50%{transform:scale(1.15);box-shadow:0 0 20px #f1ffbd,0 0 75px rgba(217,255,143,.95),0 0 210px rgba(126,255,153,.2)}}
+@keyframes blink{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes slowspin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translate(10px,-14px);opacity:.45}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-width:1180px){
+  .album-grid.large{grid-template-columns:repeat(3,1fr)}
+  .release-manager{grid-template-columns:1fr}.release-form-grid{grid-template-columns:minmax(180px,260px) 1fr}.release-library-panel{order:2}.album-detail{grid-template-columns:1fr}.album-detail-cover{max-width:420px;width:100%;margin:auto}.studio-shell{width:100%;min-width:0}.arranger{overflow:hidden}.timeline-wrap{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.mixer{-webkit-overflow-scrolling:touch}
+  .studio-shell{grid-template-columns:210px minmax(470px,1fr)}
+  .inspector{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}
+  .inspector-controls{display:grid;grid-template-columns:repeat(4,1fr)}
+  .inspector-buttons{align-self:end}
+}
+@media(max-width:850px){
+  :root{--player:76px}
+  .sidebar{transform:translateX(-105%);transition:.25s;bottom:var(--player);box-shadow:30px 0 70px rgba(0,0,0,.35)}
+  .sidebar.open{transform:none}
+  .mobile-header{height:58px;position:fixed;top:0;left:0;right:0;z-index:25;display:grid;grid-template-columns:50px 1fr 50px;align-items:center;padding:8px 14px;background:rgba(5,12,17,.82);border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
+  .mobile-brand{text-align:center;font:600 13px Manrope,sans-serif;letter-spacing:.3em}
+  .mobile-only{display:block}
+  #app{margin-left:0;padding:0 20px calc(var(--player) + 45px)}
+  .view{padding-top:90px}
+  .hero{grid-template-columns:1fr;min-height:auto;padding-top:9vh}
+  .hero-orb{width:min(78vw,420px);grid-row:1}
+  .hero-copy{grid-row:2}
+  .album-grid,.album-grid.large{grid-template-columns:repeat(2,1fr)}
+  .studio-topbar{align-items:flex-start;flex-direction:column}
+  .studio-shell{grid-template-columns:1fr;overflow:visible}
+  .studio-library{border-right:0;border-bottom:1px solid var(--line)}
+  .library-groups{max-height:200px}
+  .arranger{min-height:560px}
+  .inspector-controls{grid-template-columns:repeat(2,1fr)}
+  .about-layout{grid-template-columns:1fr}.artist-portrait{max-width:480px;margin:auto;width:100%}
+  .fragments-grid{grid-template-columns:repeat(2,1fr)}
+  .project-grid{grid-template-columns:repeat(2,1fr)}
+  .player{grid-template-columns:44px 1fr auto;padding:8px 12px;gap:9px}.player-cover{width:44px;height:44px}.player-center{width:auto}.progress-line,.player-volume{display:none}
+  .pub-track{grid-template-columns:48px 1fr 50px 35px}.pub-track .album-col{display:none}
+}
+@media(max-width:560px){
+  :root{--player:72px}.view{padding-top:76px}.page-intro{padding:2vh 0 28px}.page-intro h1{font-size:17vw;line-height:.9}.catalogue-head .btn{width:100%}.release-editor,.release-library-panel{padding:14px;border-radius:16px}.release-form-grid{grid-template-columns:1fr}.cover-column{max-width:280px;width:100%;margin:auto}.field-row{grid-template-columns:1fr}.release-track-row{grid-template-columns:28px minmax(0,1fr) auto}.release-track-duration{display:none}.release-track-buttons{grid-column:2/-1;justify-content:flex-end}.release-savebar{align-items:stretch;flex-direction:column}.release-actions{display:grid;grid-template-columns:1fr 1fr}.release-actions .btn{min-height:44px}.release-fields input,.release-fields select,.release-fields textarea{font-size:16px}.release-track-meta input{font-size:16px}.cover-preview{max-width:min(78vw,280px);margin:auto}.release-track-row{min-width:0}.release-track-meta{overflow:hidden}.local-release-card{grid-template-columns:54px minmax(0,1fr)}.local-release-cover{width:54px}.studio-topbar h1{font-size:42px;line-height:.96;letter-spacing:.04em}.studio-actions{display:grid;grid-template-columns:1fr 1fr}.studio-actions .btn{min-height:44px;width:100%}.transport{overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap}.timeline-wrap{height:430px}.timeline-ruler{height:32px}.track-row{height:72px}.clip{height:56px}.wave-canvas{height:38px}.album-dialog{width:calc(100vw - 12px);max-height:94vh;border-radius:18px}.album-detail{padding:18px;gap:18px}.album-detail h2{font-size:28px}.album-detail-track{grid-template-columns:24px minmax(0,1fr) 32px}.album-detail-track small{display:none}.player{padding-left:8px;padding-right:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}.pub-track{gap:8px;padding-left:0;padding-right:0}
+  .album-grid,.album-grid.large,.project-grid{grid-template-columns:1fr}
+  .portal-card,.page-intro.split{align-items:flex-start;flex-direction:column}
+  .hero h1{font-size:23vw}
+  .studio-actions{width:100%}.studio-actions .btn{flex:1;font-size:11px;padding:10px}
+  .transport .compact-control,.transport .compact-check{display:none}
+  .inspector-controls{grid-template-columns:1fr}
+  .fragments-grid{grid-template-columns:1fr}.fragment.wide{grid-column:auto}.fragment.tall{grid-row:span 1}
+}
+  </style>
+</head>
+<body>
+  <canvas id="fireflies" aria-hidden="true"></canvas>
+  <div class="night-vignette" aria-hidden="true"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#accueil" aria-label="Luciol - Accueil">
+      <span class="brand-word">LUCIOL</span>
+      <span class="brand-orbit" aria-hidden="true"></span>
+    </a>
+
+    <nav class="nav">
+      <p class="nav-label">Écouter</p>
+      <a href="#accueil" data-route="accueil" class="active">Accueil</a>
+      <a href="#musique" data-route="musique">Musique</a>
+      <a href="#albums" data-route="albums">Albums</a>
+      <a href="#catalogue" data-route="catalogue">Gérer la musique</a>
+
+      <p class="nav-label">Créer</p>
+      <a href="#studio" data-route="studio">Studio</a>
+      <a href="#projets" data-route="projets">Mes projets</a>
+
+      <p class="nav-label">Luciol</p>
+      <a href="#apropos" data-route="apropos">À propos</a>
+      <a href="#fragments" data-route="fragments">Fragments</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button id="themeBtn" class="icon-btn" type="button" title="Changer l'intensité nocturne" aria-label="Changer l'intensité nocturne">◐</button>
+      <button id="menuClose" class="icon-btn mobile-only" type="button" aria-label="Fermer le menu">×</button>
+    </div>
+  </aside>
+
+  <header class="mobile-header">
+    <button id="menuOpen" class="icon-btn" type="button" aria-label="Ouvrir le menu">☰</button>
+    <a class="mobile-brand" href="#accueil">LUCIOL</a>
+    <span></span>
+  </header>
+
+  <main id="app">
+    <section class="view active" data-view="accueil">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Musique dans l'obscurité</p>
+          <h1>LUCIOL</h1>
+          <p class="hero-line">Des morceaux, des fragments, des lumières qui restent après la nuit.</p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#musique">Écouter</a>
+            <a class="btn ghost" href="#studio">Entrer dans le studio</a>
+          </div>
+        </div>
+        <div class="hero-orb" aria-hidden="true">
+          <div class="orb-core"></div>
+          <div class="orb-ring r1"></div>
+          <div class="orb-ring r2"></div>
+          <div class="orb-speck s1"></div>
+          <div class="orb-speck s2"></div>
+          <div class="orb-speck s3"></div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Dernières lueurs</p>
+          <h2>À écouter</h2>
+        </div>
+        <a href="#albums" class="text-link">Toute la discographie →</a>
+      </div>
+      <div id="homeAlbums" class="album-grid"></div>
+
+      <div class="portal-card">
+        <div>
+          <p class="eyebrow">Créer</p>
+          <h2>Luciol Studio</h2>
+          <p>Importe tes stems, assemble-les, règle les niveaux et garde tes projets directement dans ton navigateur.</p>
+        </div>
+        <a class="btn primary" href="#studio">Ouvrir le Studio</a>
+      </div>
+    </section>
+
+    <section class="view" data-view="musique">
+      <div class="page-intro">
+        <p class="eyebrow">Écouter</p>
+        <h1>Musique</h1>
+        <p>Tous les morceaux publiés ou ajoutés à ta bibliothèque Luciol, regroupés au même endroit.</p>
+      </div>
+      <div id="tracksList" class="track-list"></div>
+    </section>
+
+    <section class="view" data-view="albums">
+      <div class="page-intro">
+        <p class="eyebrow">Discographie</p>
+        <h1>Albums</h1>
+        <p>Albums, EP, singles, démos et archives. Les sorties ajoutées depuis cet appareil apparaissent ici avec leur vraie pochette et leurs fichiers audio.</p>
+      </div>
+      <div class="filter-row" id="albumFilters">
+        <button class="chip active" data-filter="all">Tout</button>
+        <button class="chip" data-filter="album">Albums</button>
+        <button class="chip" data-filter="ep">EP</button>
+        <button class="chip" data-filter="single">Singles</button>
+        <button class="chip" data-filter="demo">Démos</button>
+        <button class="chip" data-filter="archive">Archives</button>
+      </div>
+      <div id="albumsGrid" class="album-grid large"></div>
+    </section>
+
+    <section class="view" data-view="catalogue">
+      <div class="page-intro split catalogue-head">
+        <div>
+          <p class="eyebrow">Discographie</p>
+          <h1>Gérer la musique</h1>
+          <p>Crée de vrais albums, ajoute une pochette et importe les fichiers audio. Les ajouts sont enregistrés sur cet appareil et apparaissent immédiatement dans la discographie locale.</p>
+        </div>
+        <button class="btn primary" id="newReleaseBtn" type="button">Nouvelle sortie</button>
+      </div>
+
+      <div class="release-manager">
+        <section class="release-editor">
+          <div class="panel-title release-panel-title">
+            <div>
+              <p class="eyebrow">Éditeur</p>
+              <h2 id="releaseEditorTitle">Nouvelle sortie</h2>
+            </div>
+            <span class="badge">Local</span>
+          </div>
+
+          <div class="release-form-grid">
+            <div class="cover-column">
+              <label class="cover-picker" id="coverPicker" tabindex="0">
+                <input id="releaseCoverInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                <span id="coverPreview" class="cover-preview"><span>Ajouter une pochette</span></span>
+              </label>
+              <div class="cover-actions">
+                <button class="btn tiny ghost" id="chooseCoverBtn" type="button">Choisir</button>
+                <button class="btn tiny ghost" id="removeCoverBtn" type="button">Retirer</button>
+              </div>
+              <p class="field-help">JPG, PNG ou WEBP. La pochette est conservée dans IndexedDB sur cet appareil.</p>
+            </div>
+
+            <div class="release-fields">
+              <label>Titre
+                <input id="releaseTitle" type="text" placeholder="Titre de l'album ou du single">
+              </label>
+              <div class="field-row">
+                <label>Type
+                  <select id="releaseType">
+                    <option value="album">Album</option>
+                    <option value="ep">EP</option>
+                    <option value="single">Single</option>
+                    <option value="demo">Démo</option>
+                    <option value="archive">Archive</option>
+                  </select>
+                </label>
+                <label>Année
+                  <input id="releaseYear" type="number" min="1900" max="2100" value="2026">
+                </label>
+              </div>
+              <div class="field-row">
+                <label>Artiste
+                  <input id="releaseArtist" type="text" value="Luciol" readonly>
+                </label>
+                <label>Genre
+                  <input id="releaseGenre" type="text" placeholder="Alternative, ambient, pop…">
+                </label>
+              </div>
+              <label>Copyright
+                <input id="releaseCopyright" type="text" value="© Luciol" placeholder="© Luciol">
+              </label>
+              <label>Description
+                <textarea id="releaseDescription" rows="5" placeholder="Quelques lignes sur cette sortie, son contexte ou son univers."></textarea>
+              </label>
+              <div class="metadata-auto-note">
+                <strong>Métadonnées automatiques</strong>
+                À l'enregistrement, Luciol recalcule les tags selon le titre de la sortie, l'ordre des pistes, l'année, le genre et la pochette. Les MP3 reçoivent des tags ID3 avec pochette et les WAV des métadonnées RIFF/INFO avec un bloc ID3 pour la pochette. Les autres formats conservent ces métadonnées dans la bibliothèque Luciol et dans le pack exporté.
+              </div>
+            </div>
+          </div>
+
+          <div class="release-track-import">
+            <div class="section-head compact release-tracks-head">
+              <div><p class="eyebrow">Audio</p><h2>Pistes</h2></div>
+              <button class="btn ghost" id="addReleaseTracksBtn" type="button">Ajouter des morceaux</button>
+            </div>
+            <input id="releaseTracksInput" type="file" multiple hidden accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aac">
+            <div id="releaseTracksDrop" class="release-drop" tabindex="0">
+              <strong>Dépose les morceaux ici</strong>
+              <span>WAV, MP3, OGG, FLAC, M4A ou AAC</span>
+            </div>
+            <div id="releaseTrackList" class="release-track-list"></div>
+          </div>
+
+          <div class="release-savebar">
+            <div class="save-state" id="releaseSaveState">Aucune modification enregistrée.</div>
+            <div class="release-actions">
+              <button class="btn ghost" id="resetReleaseBtn" type="button">Réinitialiser</button>
+              <button class="btn primary" id="saveReleaseBtn" type="button">Enregistrer la sortie</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="release-library-panel">
+          <div class="panel-title release-panel-title">
+            <div><p class="eyebrow">Bibliothèque</p><h2>Mes sorties locales</h2></div>
+          </div>
+          <p class="library-explainer">Ces sorties sont réellement stockées avec leur pochette et leurs fichiers audio dans le navigateur. Elles sont visibles dans Musique et Albums sur cet appareil.</p><div id="releaseStorageMeter" class="storage-meter">Calcul du stockage local…</div>
+          <div id="localReleaseList" class="local-release-list"></div>
+        </aside>
+      </div>
+
+      <div class="privacy-note publication-note">
+        <span class="status-dot"></span>
+        <span>La bibliothèque locale n'est pas automatiquement envoyée sur GitHub. Le bouton « Exporter le pack » crée une archive prête à conserver ou à publier plus tard.</span>
+      </div>
+    </section>
+
+    <section class="view studio-view" data-view="studio">
+      <div class="studio-topbar">
+        <div>
+          <p class="eyebrow">Créer</p>
+          <h1>Luciol Studio <span class="badge">Local</span></h1>
+        </div>
+        <div class="studio-actions">
+          <button class="btn ghost" id="newProjectBtn" type="button">Nouveau</button>
+          <button class="btn ghost" id="saveProjectBtn" type="button">Sauvegarder</button>
+          <button class="btn ghost" id="exportProjectBtn" type="button">Projet .luciol</button>
+          <button class="btn primary" id="exportMixBtn" type="button">Exporter WAV</button>
+        </div>
+      </div>
+
+      <div class="privacy-note">
+        <span class="status-dot"></span>
+        <span>Les fichiers du Studio restent sur cet appareil. Ils ne sont pas envoyés sur GitHub.</span>
+      </div>
+
+      <div class="studio-shell">
+        <aside class="studio-library">
+          <div class="panel-title">
+            <h3>Bibliothèque</h3>
+            <button class="icon-btn small" id="addAudioBtn" type="button" title="Importer">＋</button>
+          </div>
+          <div id="dropZone" class="drop-zone" tabindex="0">
+            <strong>Dépose tes fichiers ici</strong>
+            <span>WAV, MP3, OGG, FLAC, ZIP ou .luciol</span>
+            <button class="btn tiny ghost" id="browseBtn" type="button">Parcourir</button>
+          </div>
+          <input id="fileInput" type="file" multiple hidden accept=".wav,.mp3,.ogg,.flac,.zip,.luciol,audio/*">
+          <div id="libraryGroups" class="library-groups"></div>
+        </aside>
+
+        <section class="arranger">
+          <div class="transport">
+            <button class="transport-btn" id="rewindBtn" type="button" title="Retour au début">↺</button>
+            <button class="transport-btn main" id="playBtn" type="button" aria-label="Lecture">▶</button>
+            <button class="transport-btn" id="stopBtn" type="button" aria-label="Stop">■</button>
+            <span class="transport-time" id="transportTime">00:00.000</span>
+            <div class="transport-spacer"></div>
+            <label class="compact-control">Zoom
+              <input id="zoomRange" type="range" min="8" max="50" step="1" value="18">
+            </label>
+            <label class="compact-check"><input id="snapToggle" type="checkbox" checked> Snap 0,5 s</label>
+            <label class="compact-check"><input id="loopToggle" type="checkbox"> Boucle</label>
+          </div>
+
+          <div class="timeline-wrap">
+            <div class="timeline-ruler" id="timelineRuler"></div>
+            <div id="timelineTracks" class="timeline-tracks">
+              <div class="empty-studio">
+                <div class="empty-glow"></div>
+                <h3>La nuit est silencieuse.</h3>
+                <p>Dépose un ZIP de stems ou quelques fichiers audio pour commencer.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="inspector" id="inspector">
+          <div class="panel-title">
+            <h3>Inspecteur</h3>
+          </div>
+          <div id="inspectorEmpty" class="inspector-empty">Sélectionne une piste pour afficher ses réglages.</div>
+          <div id="inspectorControls" class="inspector-controls hidden">
+            <label>Nom
+              <input id="trackName" type="text">
+            </label>
+            <label>Décalage <output id="offsetOut">0.00 s</output>
+              <input id="offsetRange" type="range" min="0" max="120" step="0.01">
+            </label>
+            <label>Début utilisé <output id="trimStartOut">0.00 s</output>
+              <input id="trimStartRange" type="range" min="0" max="0" step="0.01">
+            </label>
+            <label>Fin utilisée <output id="trimEndOut">0.00 s</output>
+              <input id="trimEndRange" type="range" min="0" max="0" step="0.01">
+            </label>
+            <label>Volume <output id="volumeOut">0 dB</output>
+              <input id="volumeRange" type="range" min="-48" max="6" step="0.1" value="0">
+            </label>
+            <label>Panoramique <output id="panOut">C</output>
+              <input id="panRange" type="range" min="-1" max="1" step="0.01" value="0">
+            </label>
+            <label>Fade-in <output id="fadeInOut">0.00 s</output>
+              <input id="fadeInRange" type="range" min="0" max="10" step="0.01" value="0">
+            </label>
+            <label>Fade-out <output id="fadeOutOut">0.00 s</output>
+              <input id="fadeOutRange" type="range" min="0" max="10" step="0.01" value="0">
+            </label>
+            <div class="inspector-buttons">
+              <button class="btn tiny ghost" id="duplicateTrackBtn" type="button">Dupliquer</button>
+              <button class="btn tiny danger" id="deleteTrackBtn" type="button">Supprimer</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <section class="mixer-section">
+        <div class="section-head compact">
+          <div><p class="eyebrow">Console</p><h2>Mixeur</h2></div>
+        </div>
+        <div id="mixer" class="mixer"></div>
+      </section>
+    </section>
+
+    <section class="view" data-view="projets">
+      <div class="page-intro split">
+        <div>
+          <p class="eyebrow">Créer</p>
+          <h1>Mes projets</h1>
+          <p>Les projets sont conservés dans IndexedDB sur cet appareil.</p>
+        </div>
+        <button class="btn primary" id="createProjectFromListBtn" type="button">Nouveau projet</button>
+      </div>
+      <div id="projectsGrid" class="project-grid"></div>
+    </section>
+
+    <section class="view" data-view="apropos">
+      <div class="about-layout">
+        <div class="artist-portrait placeholder-portrait">
+          <span class="portrait-glow"></span>
+          <span>Portrait / visuel Luciol</span>
+        </div>
+        <div class="about-copy">
+          <p class="eyebrow">Luciol</p>
+          <h1>À propos</h1>
+          <p class="lead">Luciol est un espace musical nocturne, pensé comme un lieu où les morceaux peuvent apparaître, changer de forme et rester en suspension.</p>
+          <p>Ce texte est volontairement prévu comme une base modifiable. Il pourra accueillir ta présentation, ton parcours musical, tes influences, les instruments que tu utilises et la manière dont tu construis tes morceaux.</p>
+          <div class="about-facts">
+            <div><span>Univers</span><strong>Nuit · lumière · matière</strong></div>
+            <div><span>Projet</span><strong>Luciol</strong></div>
+            <div><span>Studio</span><strong>Composition & arrangement</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" data-view="fragments">
+      <div class="page-intro">
+        <p class="eyebrow">Carnet visuel</p>
+        <h1>Fragments</h1>
+        <p>Photos, sessions, croquis, pochettes alternatives, textes et inspirations.</p>
+      </div>
+      <div class="fragments-grid">
+        <article class="fragment tall"><span>Photo / session</span></article>
+        <article class="fragment"><span>Artwork</span></article>
+        <article class="fragment wide"><span>Texte / note</span></article>
+        <article class="fragment"><span>Croquis</span></article>
+        <article class="fragment tall"><span>Pochette alternative</span></article>
+        <article class="fragment"><span>Image nocturne</span></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="player" id="player">
+    <div class="player-cover" id="playerCover"></div>
+    <div class="player-meta">
+      <strong id="playerTitle">Aucun morceau</strong>
+      <span id="playerAlbum">Luciol</span>
+    </div>
+    <div class="player-center">
+      <div class="player-buttons">
+        <button id="pubPrev" class="plain-btn" type="button">◀</button>
+        <button id="pubPlay" class="player-play" type="button">▶</button>
+        <button id="pubNext" class="plain-btn" type="button">▶</button>
+      </div>
+      <div class="progress-line">
+        <span id="pubCurrent">0:00</span>
+        <input id="pubSeek" type="range" min="0" max="100" value="0">
+        <span id="pubDuration">0:00</span>
+      </div>
+    </div>
+    <div class="player-volume">
+      <span>♪</span>
+      <input id="pubVolume" type="range" min="0" max="1" step="0.01" value="0.8">
+    </div>
+    <audio id="publicAudio" preload="metadata"></audio>
+  </footer>
+
+  <dialog id="albumDialog" class="album-dialog">
+    <button id="albumDialogClose" class="dialog-close" type="button" aria-label="Fermer">×</button>
+    <div id="albumDialogBody"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script>
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const fmt=(s,ms=false)=>{
+  s=Math.max(0,Number(s)||0); const m=Math.floor(s/60), sec=s-m*60;
+  return ms ? `${String(m).padStart(2,'0')}:${sec.toFixed(3).padStart(6,'0')}` : `${m}:${Math.floor(sec).toString().padStart(2,'0')}`;
+};
+const uid=()=>crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+const dbToGain=db=>Math.pow(10,db/20);
+const gainToDb=g=>20*Math.log10(Math.max(g,.0001));
+
+const STATIC_ALBUMS=[];
+let albums=[];
+const RELEASE_STORE='releases';
+const releaseObjectUrls=new Map();
+let localReleaseRecords=[];
+let editingRelease=null;
+let coverPreviewUrl='';
+function clearReleaseUrls(){for(const u of releaseObjectUrls.values())URL.revokeObjectURL(u);releaseObjectUrls.clear()}
+function typeLabel(type){return ({album:'Album',ep:'EP',single:'Single',demo:'Démo',archive:'Archive'})[type]||'Sortie'}
+function objectUrlFor(key,blob){if(!blob)return'';if(releaseObjectUrls.has(key))return releaseObjectUrls.get(key);const u=URL.createObjectURL(blob);releaseObjectUrls.set(key,u);return u}
+function runtimeRelease(r){
+  return {...r,local:true,typeLabel:typeLabel(r.type),cover:r.coverBlob?objectUrlFor(`cover:${r.id}`,r.coverBlob):'',tracks:(r.tracks||[]).map((t,i)=>({...t,artist:t.artist||'Luciol',src:t.blob?objectUrlFor(`track:${r.id}:${t.id}`,t.blob):'',duration:t.duration?fmt(t.duration):'--:--',trackNo:i+1}))};
+}
+let publicQueue=[];
+let publicIndex=-1;
+let project={id:uid(),name:'Sans titre',createdAt:Date.now(),updatedAt:Date.now(),tracks:[]};
+let selectedTrackId=null;
+let pxPerSec=18;
+let audioCtx=null;
+let playingSources=[];
+let playStartedAt=0;
+let playFrom=0;
+let raf=0;
+let decodedCache=new Map();
+
+function toast(msg){
+  const t=$('#toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+function route(){
+  const name=(location.hash||'#accueil').slice(1);
+  $$('.view').forEach(v=>v.classList.toggle('active',v.dataset.view===name));
+  $$('[data-route]').forEach(a=>a.classList.toggle('active',a.dataset.route===name));
+  $('#sidebar').classList.remove('open');
+  if(name==='projets') renderProjects();
+  if(name==='studio') renderStudio();
+  if(name==='catalogue') renderReleaseManager();
+}
+addEventListener('hashchange',route);
+$('#menuOpen').onclick=()=>$('#sidebar').classList.add('open');
+$('#menuClose').onclick=()=>$('#sidebar').classList.remove('open');
+$('#themeBtn').onclick=()=>{document.body.classList.toggle('soft-night');localStorage.setItem('luciol-night',document.body.classList.contains('soft-night')?'soft':'deep')};
+if(localStorage.getItem('luciol-night')==='soft')document.body.classList.add('soft-night');
+
+async function loadAlbums(){
+  clearReleaseUrls();
+  try{localReleaseRecords=await dbAllStore(RELEASE_STORE)}catch{localReleaseRecords=[]}
+  const local=localReleaseRecords.sort((a,b)=>(b.year||0)-(a.year||0)||b.updatedAt-a.updatedAt).map(runtimeRelease);
+  albums=[...local,...STATIC_ALBUMS];
+  publicQueue=albums.flatMap(a=>(a.tracks||[]).map((t,i)=>({...t,album:a.title,albumId:a.id,cover:a.cover||'',trackNo:i+1})));
+  renderAlbums();renderLocalReleaseList();
+}
+function coverHTML(a){
+  const cover=a.cover ? `<img src="${a.cover}" alt="Pochette de ${escapeHtml(a.title)}">` : '';
+  const first=(a.tracks||[])[0];
+  return `<article class="album-card" data-type="${a.type||'album'}">
+    <div class="album-cover ${a.cover?'':'placeholder'}">${cover}
+      <button class="album-play" data-track-key="${a.id}:0" type="button" aria-label="Lire ${escapeHtml(a.title)}">▶</button>
+    </div>
+    <div class="album-info"><strong>${escapeHtml(a.title)}</strong><span>${escapeHtml(a.typeLabel||typeLabel(a.type))} · ${escapeHtml(String(a.year||''))} · ${(a.tracks||[]).length} morceau${(a.tracks||[]).length>1?'x':''}${a.local?' · local':''}</span><br><button class="album-open" data-open-album="${a.id}" type="button">Voir la sortie →</button></div>
+  </article>`;
+}
+function renderAlbums(filter='all'){
+  const show=albums.filter(a=>filter==='all'||a.type===filter);
+  $('#albumsGrid').innerHTML=show.map(coverHTML).join('')||'<div class="portal-card"><div><h2>Aucune sortie pour le moment</h2><p>Ajoute un album, un EP ou un single depuis « Gérer la musique ».</p></div><a class="btn primary" href="#catalogue">Ajouter de la musique</a></div>';
+  $('#homeAlbums').innerHTML=albums.slice(0,3).map(coverHTML).join('')||'<div class="portal-card"><div><h2>La discographie attend sa première lumière</h2><p>Ajoute ta première sortie avec sa pochette et ses fichiers audio.</p></div><a class="btn primary" href="#catalogue">Créer une sortie</a></div>';
+  $('#tracksList').innerHTML=publicQueue.map((t,i)=>`<div class="pub-track">
+    <div class="pub-track-cover" style="${t.cover?`background-image:url('${t.cover}')`:''}"></div>
+    <div><strong>${escapeHtml(t.title)}</strong><br><small>${escapeHtml(t.artist||'Luciol')}</small></div>
+    <div class="album-col"><small>${escapeHtml(t.album)}</small></div>
+    <div class="duration">${t.duration||'--:--'}</div>
+    <button class="plain-btn" data-public-index="${i}" type="button">▶</button>
+  </div>`).join('')||'<div class="portal-card"><div><h2>Aucun morceau</h2><p>Ta bibliothèque audio est vide sur cet appareil.</p></div><a class="btn primary" href="#catalogue">Ajouter des morceaux</a></div>';
+}
+$('#albumFilters').addEventListener('click',e=>{
+  const b=e.target.closest('[data-filter]'); if(!b)return;
+  $$('#albumFilters .chip').forEach(x=>x.classList.toggle('active',x===b));
+  renderAlbums(b.dataset.filter);
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-public-index]'); if(b) playPublic(Number(b.dataset.publicIndex));
+  const c=e.target.closest('[data-track-key]'); if(c){
+    const [aid,si]=c.dataset.trackKey.split(':'); const idx=publicQueue.findIndex(t=>t.albumId===aid&&t.trackNo===Number(si)+1);
+    if(idx>=0)playPublic(idx);
+  }
+  const o=e.target.closest('[data-open-album]');if(o)openAlbum(o.dataset.openAlbum);
+});
+function openAlbum(id){
+  const a=albums.find(x=>x.id===id);if(!a)return;const tracks=(a.tracks||[]).map((t,i)=>{const qi=publicQueue.findIndex(q=>q.albumId===a.id&&q.trackNo===i+1);return `<div class="album-detail-track"><span>${String(i+1).padStart(2,'0')}</span><strong>${escapeHtml(t.title)}</strong><small>${t.duration||'--:--'}</small><button type="button" data-public-index="${qi}">▶</button></div>`}).join('');
+  $('#albumDialogBody').innerHTML=`<div class="album-detail"><div class="album-detail-cover" style="${a.cover?`background-image:url('${a.cover}')`:''}"></div><div><p class="eyebrow">${escapeHtml(a.typeLabel||typeLabel(a.type))} · ${escapeHtml(String(a.year||''))}${a.local?' · local':''}</p><h2>${escapeHtml(a.title)}</h2><p class="album-detail-copy">${escapeHtml(a.description||'')}</p><div class="album-detail-tracks">${tracks||'<p class="album-detail-copy">Aucun morceau.</p>'}</div></div></div>`;
+  const d=$('#albumDialog');if(d.showModal)d.showModal();else d.setAttribute('open','');
+}
+$('#albumDialogClose').onclick=()=>$('#albumDialog').close?.();$('#albumDialog').addEventListener('click',e=>{if(e.target===$('#albumDialog'))$('#albumDialog').close?.()});
+function playPublic(i){
+  if(i<0||i>=publicQueue.length)return;
+  const t=publicQueue[i]; const a=$('#publicAudio');
+  if(!t.src){toast('Le fichier audio de ce morceau est indisponible.');return}
+  publicIndex=i;a.src=t.src;a.play().catch(()=>toast('Impossible de lire ce fichier audio.'));
+  $('#playerTitle').textContent=t.title;$('#playerAlbum').textContent=t.album;
+  $('#playerCover').style.backgroundImage=t.cover?`url('${t.cover}')`:'';
+  $('#pubPlay').textContent='Ⅱ';document.body.classList.add('music-alive');
+}
+$('#pubPlay').onclick=()=>{
+  const a=$('#publicAudio');
+  if(!a.src){if(publicQueue.length)playPublic(Math.max(0,publicIndex));return}
+  if(a.paused){a.play();$('#pubPlay').textContent='Ⅱ';document.body.classList.add('music-alive')}
+  else{a.pause();$('#pubPlay').textContent='▶';document.body.classList.remove('music-alive')}
+};
+$('#pubPrev').onclick=()=>{if(publicQueue.length)playPublic((publicIndex-1+publicQueue.length)%publicQueue.length)};
+$('#pubNext').onclick=()=>{if(publicQueue.length)playPublic((publicIndex+1)%publicQueue.length)};
+$('#pubVolume').oninput=e=>$('#publicAudio').volume=Number(e.target.value);
+$('#publicAudio').ontimeupdate=e=>{
+  const a=e.target; $('#pubCurrent').textContent=fmt(a.currentTime);$('#pubDuration').textContent=fmt(a.duration||0);
+  $('#pubSeek').value=a.duration?(a.currentTime/a.duration)*100:0;
+};
+$('#publicAudio').onended=()=>{if(publicQueue.length)playPublic((publicIndex+1)%publicQueue.length)};
+$('#publicAudio').onpause=()=>{if($('#publicAudio').ended)return;$('#pubPlay').textContent='▶';document.body.classList.remove('music-alive')};
+$('#pubSeek').oninput=e=>{const a=$('#publicAudio');if(a.duration)a.currentTime=a.duration*(Number(e.target.value)/100)};
+
+function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function categoryFromPath(path=''){
+  const p=path.toLowerCase();
+  if(/drum|batter|kick|snare|hat|perc/.test(p))return'Batterie';
+  if(/bass|basse/.test(p))return'Basse';
+  if(/guit|gtr/.test(p))return'Guitares';
+  if(/synth|pad|lead|keys|piano|organ/.test(p))return'Synthétiseurs';
+  if(/vocal|voice|vox|chant/.test(p))return'Voix';
+  return'Autres';
+}
+function ensureCtx(){audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();return audioCtx}
+async function decodeTrack(t){
+  if(decodedCache.has(t.id))return decodedCache.get(t.id);
+  const ctx=ensureCtx(); const arr=await t.blob.arrayBuffer(); const buf=await ctx.decodeAudioData(arr.slice(0));
+  decodedCache.set(t.id,buf); return buf;
+}
+async function fileToTrack(file,name=file.name){
+  const ext=name.split('.').pop().toLowerCase();
+  if(!['wav','mp3','ogg','flac','m4a','aac'].includes(ext))return null;
+  const track={id:uid(),name:name.split('/').pop().replace(/\.[^.]+$/,''),sourceName:name,category:categoryFromPath(name),blob:file,type:file.type||`audio/${ext}`,duration:0,offset:0,trimStart:0,trimEnd:0,volume:0,pan:0,fadeIn:0,fadeOut:0,muted:false,solo:false};
+  try{const buf=await decodeTrack(track);track.duration=buf.duration;track.trimEnd=buf.duration}catch(e){toast(`Lecture impossible : ${name}`);return null}
+  return track;
+}
+async function importFiles(list){
+  const files=[...list];
+  for(const file of files){
+    const lname=file.name.toLowerCase();
+    if(lname.endsWith('.zip')||lname.endsWith('.luciol')) await importZip(file,lname.endsWith('.luciol'));
+    else{
+      const t=await fileToTrack(file);
+      if(t)project.tracks.push(t);
+    }
+  }
+  project.updatedAt=Date.now(); renderStudio(); toast(`${files.length} import${files.length>1?'s':''} traité${files.length>1?'s':''}.`);
+}
+async function importZip(file,isProject=false){
+  if(!window.JSZip){toast('JSZip indisponible.');return}
+  const zip=await JSZip.loadAsync(file);
+  if(isProject||zip.file('project.json')){
+    const pf=zip.file('project.json'); if(!pf){toast('Projet .luciol invalide.');return}
+    const meta=JSON.parse(await pf.async('string'));
+    const tracks=[];
+    for(const mt of meta.tracks||[]){
+      const f=zip.file(mt.audioPath||`audio/${mt.sourceName}`);
+      if(!f)continue;
+      const blob=await f.async('blob');
+      const t={...mt,id:uid(),blob};
+      try{const buf=await decodeTrack(t);t.duration=buf.duration;if(!t.trimEnd)t.trimEnd=buf.duration}catch{}
+      tracks.push(t);
+    }
+    project={...meta,id:uid(),createdAt:Date.now(),updatedAt:Date.now(),tracks};
+    selectedTrackId=tracks[0]?.id||null;return;
+  }
+  const entries=Object.values(zip.files).filter(e=>!e.dir&&/\.(wav|mp3|ogg|flac|m4a|aac)$/i.test(e.name));
+  for(const e of entries){
+    const blob=await e.async('blob');
+    const f=new File([blob],e.name.split('/').pop(),{type:blob.type});
+    const t=await fileToTrack(f,e.name); if(t)project.tracks.push(t);
+  }
+}
+const dz=$('#dropZone'), fi=$('#fileInput');
+['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag')}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag')}));
+dz.addEventListener('drop',e=>importFiles(e.dataTransfer.files));
+dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')fi.click()});
+$('#browseBtn').onclick=()=>fi.click();$('#addAudioBtn').onclick=()=>fi.click();fi.onchange=e=>{importFiles(e.target.files);fi.value=''};
+
+function projectLength(){
+  return project.tracks.reduce((m,t)=>Math.max(m,t.offset+Math.max(0,(t.trimEnd||t.duration)-t.trimStart)),0);
+}
+function renderStudio(){
+  renderLibrary(); renderTimeline(); renderMixer(); renderInspector();
+}
+function renderLibrary(){
+  const groups={}; project.tracks.forEach(t=>(groups[t.category]||=[]).push(t));
+  $('#libraryGroups').innerHTML=Object.entries(groups).map(([g,ts])=>`<div class="lib-group">
+    <div class="lib-group-title"><span>${escapeHtml(g)}</span><span>${ts.length}</span></div>
+    ${ts.map(t=>`<div class="lib-track ${t.id===selectedTrackId?'active':''}" data-select-track="${t.id}"><span class="lib-dot"></span><span>${escapeHtml(t.name)}</span></div>`).join('')}
+  </div>`).join('');
+}
+function renderRuler(width,duration){
+  const r=$('#timelineRuler');r.style.width=`${width}px`;r.style.backgroundSize=`${pxPerSec*5}px 100%`;
+  let h='';for(let s=0;s<=duration;s+=5)h+=`<span class="ruler-label" style="left:${s*pxPerSec}px">${fmt(s)}</span>`;r.innerHTML=h;
+}
+function renderTimeline(){
+  const wrap=$('#timelineTracks');
+  if(!project.tracks.length){wrap.innerHTML=`<div class="empty-studio"><div class="empty-glow"></div><h3>La nuit est silencieuse.</h3><p>Dépose un ZIP de stems ou quelques fichiers audio pour commencer.</p></div>`;renderRuler(800,40);return}
+  const duration=Math.max(30,projectLength()+10),width=Math.max(850,duration*pxPerSec);
+  wrap.style.width=`${width}px`;
+  wrap.innerHTML=project.tracks.map(t=>{
+    const used=Math.max(.1,(t.trimEnd||t.duration)-t.trimStart);
+    return `<div class="track-row" data-row-track="${t.id}" style="width:${width}px"><div class="track-lane" style="background-size:${pxPerSec*5}px 100%"></div>
+      <div class="clip ${t.id===selectedTrackId?'selected':''}" data-clip="${t.id}" style="left:${t.offset*pxPerSec}px;width:${Math.max(36,used*pxPerSec)}px">
+        <span class="clip-title">${escapeHtml(t.name)}</span><canvas class="wave-canvas" data-wave="${t.id}"></canvas>
+      </div></div>`;
+  }).join('')+'<div class="playhead" id="playhead" style="left:0"></div>';
+  renderRuler(width,duration);
+  project.tracks.forEach(drawWave);
+}
+async function drawWave(t){
+  const c=$(`[data-wave="${t.id}"]`);if(!c)return;
+  try{
+    const buf=await decodeTrack(t),data=buf.getChannelData(0),w=Math.max(120,c.clientWidth*devicePixelRatio),h=Math.max(40,c.clientHeight*devicePixelRatio);
+    c.width=w;c.height=h;const x=c.getContext('2d');x.clearRect(0,0,w,h);x.strokeStyle='rgba(226,255,203,.78)';x.lineWidth=1*devicePixelRatio;x.beginPath();
+    const start=Math.floor((t.trimStart/buf.duration)*data.length),end=Math.floor(((t.trimEnd||buf.duration)/buf.duration)*data.length),len=Math.max(1,end-start),step=Math.max(1,Math.floor(len/w));
+    for(let i=0;i<w;i++){let mn=1,mx=-1;const a=start+i*step,b=Math.min(end,a+step);for(let j=a;j<b;j++){const v=data[j];if(v<mn)mn=v;if(v>mx)mx=v}
+      const y1=(1-mx)*h/2,y2=(1-mn)*h/2;if(i===0)x.moveTo(i,y1);else x.moveTo(i,y1);x.lineTo(i,y2)}
+    x.stroke();
+  }catch{}
+}
+$('#timelineTracks').addEventListener('click',e=>{const c=e.target.closest('[data-clip]');if(c)selectTrack(c.dataset.clip)});
+let drag=null;
+$('#timelineTracks').addEventListener('pointerdown',e=>{
+  const c=e.target.closest('[data-clip]');if(!c)return;selectTrack(c.dataset.clip);c.setPointerCapture(e.pointerId);
+  const t=project.tracks.find(x=>x.id===c.dataset.clip);drag={id:t.id,x:e.clientX,offset:t.offset};
+});
+$('#timelineTracks').addEventListener('pointermove',e=>{
+  if(!drag)return;const t=project.tracks.find(x=>x.id===drag.id);if(!t)return;
+  let next=Math.max(0,drag.offset+(e.clientX-drag.x)/pxPerSec);if($('#snapToggle').checked)next=Math.round(next*2)/2;t.offset=next;
+  const c=$(`[data-clip="${t.id}"]`);if(c)c.style.left=`${t.offset*pxPerSec}px`;updateInspectorOutputs(t);
+});
+$('#timelineTracks').addEventListener('pointerup',()=>{if(drag){project.updatedAt=Date.now();drag=null;renderRuler(Math.max(850,(projectLength()+10)*pxPerSec),Math.max(30,projectLength()+10))}});
+
+function selectTrack(id){selectedTrackId=id;renderLibrary();$$('.clip').forEach(c=>c.classList.toggle('selected',c.dataset.clip===id));renderInspector()}
+document.addEventListener('click',e=>{const l=e.target.closest('[data-select-track]');if(l)selectTrack(l.dataset.selectTrack)});
+
+function renderInspector(){
+  const t=project.tracks.find(x=>x.id===selectedTrackId);
+  $('#inspectorEmpty').classList.toggle('hidden',!!t);$('#inspectorControls').classList.toggle('hidden',!t);if(!t)return;
+  $('#trackName').value=t.name;
+  $('#offsetRange').max=Math.max(120,projectLength()+60);$('#offsetRange').value=t.offset;
+  $('#trimStartRange').max=t.duration;$('#trimStartRange').value=t.trimStart;
+  $('#trimEndRange').max=t.duration;$('#trimEndRange').value=t.trimEnd||t.duration;
+  $('#volumeRange').value=t.volume;$('#panRange').value=t.pan;$('#fadeInRange').value=t.fadeIn;$('#fadeOutRange').value=t.fadeOut;
+  updateInspectorOutputs(t);
+}
+function updateInspectorOutputs(t){
+  $('#offsetOut').textContent=`${t.offset.toFixed(2)} s`;$('#trimStartOut').textContent=`${t.trimStart.toFixed(2)} s`;$('#trimEndOut').textContent=`${(t.trimEnd||t.duration).toFixed(2)} s`;
+  $('#volumeOut').textContent=`${Number(t.volume).toFixed(1)} dB`;$('#panOut').textContent=Math.abs(t.pan)<.02?'C':t.pan<0?`L ${Math.round(-t.pan*100)}`:`R ${Math.round(t.pan*100)}`;
+  $('#fadeInOut').textContent=`${t.fadeIn.toFixed(2)} s`;$('#fadeOutOut').textContent=`${t.fadeOut.toFixed(2)} s`;
+}
+function bindInspector(id,field,parse=Number){
+  $(id).addEventListener('input',e=>{const t=project.tracks.find(x=>x.id===selectedTrackId);if(!t)return;t[field]=parse(e.target.value);project.updatedAt=Date.now();updateInspectorOutputs(t);if(['offset','trimStart','trimEnd'].includes(field))renderTimeline();if(field==='volume')renderMixer()});
+}
+bindInspector('#offsetRange','offset');bindInspector('#trimStartRange','trimStart');bindInspector('#trimEndRange','trimEnd');bindInspector('#volumeRange','volume');bindInspector('#panRange','pan');bindInspector('#fadeInRange','fadeIn');bindInspector('#fadeOutRange','fadeOut');
+$('#trackName').onchange=e=>{const t=project.tracks.find(x=>x.id===selectedTrackId);if(t){t.name=e.target.value||t.name;renderStudio()}};
+$('#deleteTrackBtn').onclick=()=>{if(!selectedTrackId)return;project.tracks=project.tracks.filter(t=>t.id!==selectedTrackId);decodedCache.delete(selectedTrackId);selectedTrackId=project.tracks[0]?.id||null;renderStudio()};
+$('#duplicateTrackBtn').onclick=()=>{const t=project.tracks.find(x=>x.id===selectedTrackId);if(!t)return;const n={...t,id:uid(),name:`${t.name} copie`,offset:t.offset+.5};project.tracks.push(n);decodedCache.set(n.id,decodedCache.get(t.id));selectedTrackId=n.id;renderStudio()};
+
+function renderMixer(){
+  const master=`<div class="channel master-channel"><div class="channel-name">MASTER</div><input class="channel-fader" type="range" min="-48" max="6" step=".1" value="0" disabled><span class="channel-value">0 dB</span></div>`;
+  $('#mixer').innerHTML=project.tracks.map(t=>`<div class="channel" data-channel="${t.id}">
+    <div class="channel-name">${escapeHtml(t.name)}</div>
+    <input class="channel-fader" data-fader="${t.id}" type="range" min="-48" max="6" step=".1" value="${t.volume}">
+    <span class="channel-value">${Number(t.volume).toFixed(1)} dB</span>
+    <div class="channel-buttons"><button data-mute="${t.id}" class="${t.muted?'active':''}">M</button><button data-solo="${t.id}" class="${t.solo?'active':''}">S</button></div>
+  </div>`).join('')+master;
+}
+$('#mixer').addEventListener('input',e=>{const id=e.target.dataset.fader;if(!id)return;const t=project.tracks.find(x=>x.id===id);t.volume=Number(e.target.value);e.target.nextElementSibling.textContent=`${t.volume.toFixed(1)} dB`;if(id===selectedTrackId)renderInspector()});
+$('#mixer').addEventListener('click',e=>{let id=e.target.dataset.mute,field='muted';if(!id){id=e.target.dataset.solo;field='solo'}if(!id)return;const t=project.tracks.find(x=>x.id===id);t[field]=!t[field];renderMixer()});
+
+async function playProject(from=0){
+  stopProject(false);if(!project.tracks.length)return;const ctx=ensureCtx();await ctx.resume();
+  const anySolo=project.tracks.some(t=>t.solo);
+  playFrom=from;playStartedAt=ctx.currentTime;
+  for(const t of project.tracks){
+    if(t.muted||(anySolo&&!t.solo))continue;
+    const buf=await decodeTrack(t);const used=Math.max(0,(t.trimEnd||buf.duration)-t.trimStart);if(!used)continue;
+    const relativeStart=t.offset-from;
+    let srcOffset=t.trimStart;
+    let when=ctx.currentTime+Math.max(0,relativeStart);
+    let dur=used;
+    if(relativeStart<0){srcOffset+=-relativeStart;dur-= -relativeStart}
+    if(dur<=0)continue;
+    const src=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner?ctx.createStereoPanner():null;src.buffer=buf;
+    const target=dbToGain(t.volume);gain.gain.setValueAtTime(target,when);
+    const fi=Math.min(t.fadeIn,dur);if(fi>0){gain.gain.setValueAtTime(0,when);gain.gain.linearRampToValueAtTime(target,when+fi)}
+    const fo=Math.min(t.fadeOut,dur);if(fo>0){gain.gain.setValueAtTime(target,when+Math.max(0,dur-fo));gain.gain.linearRampToValueAtTime(0,when+dur)}
+    src.connect(gain);if(pan){pan.pan.value=t.pan;gain.connect(pan);pan.connect(ctx.destination)}else gain.connect(ctx.destination);
+    src.start(when,srcOffset,dur);playingSources.push(src);
+  }
+  $('#playBtn').textContent='Ⅱ';tickPlayhead();
+}
+function stopProject(reset=true){
+  playingSources.forEach(s=>{try{s.stop()}catch{}});playingSources=[];cancelAnimationFrame(raf);$('#playBtn').textContent='▶';
+  if(reset){playFrom=0;setPlayhead(0)}
+}
+function currentProjectTime(){return audioCtx?playFrom+(audioCtx.currentTime-playStartedAt):0}
+function tickPlayhead(){
+  let t=currentProjectTime(),len=projectLength();
+  if(t>=len){if($('#loopToggle').checked){playProject(0);return}else{stopProject();return}}
+  setPlayhead(t);$('#transportTime').textContent=fmt(t,true);raf=requestAnimationFrame(tickPlayhead);
+}
+function setPlayhead(t){const p=$('#playhead');if(p)p.style.left=`${t*pxPerSec}px`;$('#transportTime').textContent=fmt(t,true)}
+$('#playBtn').onclick=()=>playingSources.length?stopProject(false):playProject(playFrom);
+$('#stopBtn').onclick=()=>stopProject(true);
+$('#rewindBtn').onclick=()=>{stopProject(true);setPlayhead(0)};
+$('#zoomRange').oninput=e=>{pxPerSec=Number(e.target.value);renderTimeline()};
+
+async function renderOffline(tracks=project.tracks){
+  const len=Math.max(.1,projectLength());const rate=44100;const offline=new OfflineAudioContext(2,Math.ceil(len*rate),rate);
+  const anySolo=tracks.some(t=>t.solo);
+  for(const t of tracks){
+    if(t.muted||(anySolo&&!t.solo))continue;
+    const arr=await t.blob.arrayBuffer();const buf=await offline.decodeAudioData(arr.slice(0));const src=offline.createBufferSource(),gain=offline.createGain(),pan=offline.createStereoPanner?offline.createStereoPanner():null;
+    src.buffer=buf;const dur=Math.max(0,(t.trimEnd||buf.duration)-t.trimStart);const g=dbToGain(t.volume),when=t.offset;gain.gain.setValueAtTime(g,when);
+    const fi=Math.min(t.fadeIn,dur);if(fi>0){gain.gain.setValueAtTime(0,when);gain.gain.linearRampToValueAtTime(g,when+fi)}
+    const fo=Math.min(t.fadeOut,dur);if(fo>0){gain.gain.setValueAtTime(g,when+dur-fo);gain.gain.linearRampToValueAtTime(0,when+dur)}
+    src.connect(gain);if(pan){pan.pan.value=t.pan;gain.connect(pan);pan.connect(offline.destination)}else gain.connect(offline.destination);
+    src.start(when,t.trimStart,dur);
+  }
+  return offline.startRendering();
+}
+function audioBufferToWav(buffer){
+  const n=buffer.numberOfChannels,rate=buffer.sampleRate,length=buffer.length*n*2+44,ab=new ArrayBuffer(length),v=new DataView(ab);let p=0;
+  const w=s=>{for(let i=0;i<s.length;i++)v.setUint8(p++,s.charCodeAt(i))};const u32=x=>{v.setUint32(p,x,true);p+=4};const u16=x=>{v.setUint16(p,x,true);p+=2};
+  w('RIFF');u32(length-8);w('WAVE');w('fmt ');u32(16);u16(1);u16(n);u32(rate);u32(rate*n*2);u16(n*2);u16(16);w('data');u32(buffer.length*n*2);
+  const channels=Array.from({length:n},(_,i)=>buffer.getChannelData(i));
+  for(let i=0;i<buffer.length;i++)for(let ch=0;ch<n;ch++){let s=clamp(channels[ch][i],-1,1);v.setInt16(p,s<0?s*0x8000:s*0x7fff,true);p+=2}
+  return new Blob([ab],{type:'audio/wav'});
+}
+function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+$('#exportMixBtn').onclick=async()=>{if(!project.tracks.length){toast('Aucune piste à exporter.');return}toast('Rendu WAV en cours…');try{const b=await renderOffline();downloadBlob(audioBufferToWav(b),`${safeName(project.name)}.wav`);toast('Mix WAV exporté.')}catch(e){console.error(e);toast('Échec du rendu WAV.')}};
+async function exportProject(){
+  if(!window.JSZip){toast('JSZip indisponible.');return}const zip=new JSZip(),meta={...project,tracks:project.tracks.map(({blob,...t})=>({...t,audioPath:`audio/${t.id}-${safeName(t.sourceName||t.name)}${extensionOf(t.sourceName)}`}))};
+  zip.file('project.json',JSON.stringify(meta,null,2));for(const t of project.tracks){const m=meta.tracks.find(x=>x.id===t.id);zip.file(m.audioPath,t.blob)}
+  const out=await zip.generateAsync({type:'blob',compression:'DEFLATE'});downloadBlob(out,`${safeName(project.name)}.luciol`);
+}
+$('#exportProjectBtn').onclick=exportProject;
+function safeName(s){return String(s||'luciol').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9_-]+/gi,'-').replace(/^-+|-+$/g,'').toLowerCase()||'luciol'}
+function extensionOf(s=''){const m=s.match(/(\.[a-z0-9]+)$/i);return m?m[1]:'.wav'}
+
+const DB='luciol-studio',STORE='projects';
+function openDB(){return new Promise((res,rej)=>{const q=indexedDB.open(DB,2);q.onupgradeneeded=()=>{const db=q.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:'id'});if(!db.objectStoreNames.contains(RELEASE_STORE))db.createObjectStore(RELEASE_STORE,{keyPath:'id'})};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function dbPutStore(store,value){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).put(value);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+async function dbGetStore(store,id){const db=await openDB();return new Promise((res,rej)=>{const q=db.transaction(store).objectStore(store).get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function dbAllStore(store){const db=await openDB();return new Promise((res,rej)=>{const q=db.transaction(store).objectStore(store).getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function dbDeleteStore(store,id){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).delete(id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+const dbPut=p=>dbPutStore(STORE,p),dbGet=id=>dbGetStore(STORE,id),dbAll=()=>dbAllStore(STORE),dbDelete=id=>dbDeleteStore(STORE,id);
+function blankRelease(){return {id:uid(),title:'',type:'album',year:new Date().getFullYear(),artist:'Luciol',genre:'',copyright:'© Luciol',description:'',coverBlob:null,coverName:'',tracks:[],createdAt:Date.now(),updatedAt:Date.now()}}
+function cloneRelease(r){return {...r,tracks:(r.tracks||[]).map(t=>({...t}))}}
+function releaseFormDirty(){if($('#releaseSaveState'))$('#releaseSaveState').textContent='Modifications non enregistrées.'}
+function resetReleaseForm(record=null){
+  editingRelease=record?cloneRelease(record):blankRelease();
+  $('#releaseEditorTitle').textContent=record?'Modifier la sortie':'Nouvelle sortie';
+  $('#releaseTitle').value=editingRelease.title||'';$('#releaseType').value=editingRelease.type||'album';$('#releaseYear').value=editingRelease.year||new Date().getFullYear();$('#releaseArtist').value='Luciol';$('#releaseGenre').value=editingRelease.genre||'';$('#releaseCopyright').value=editingRelease.copyright||'© Luciol';$('#releaseDescription').value=editingRelease.description||'';
+  if(coverPreviewUrl){URL.revokeObjectURL(coverPreviewUrl);coverPreviewUrl=''}
+  const cp=$('#coverPreview');cp.style.backgroundImage='';cp.classList.remove('has-image');cp.innerHTML='<span>Ajouter une pochette</span>';
+  if(editingRelease.coverBlob){coverPreviewUrl=URL.createObjectURL(editingRelease.coverBlob);cp.style.backgroundImage=`url('${coverPreviewUrl}')`;cp.classList.add('has-image')}
+  renderDraftTracks();$('#releaseSaveState').textContent=record?'Sortie chargée.':'Nouvelle sortie prête.';
+}
+function renderReleaseManager(){if(!editingRelease)resetReleaseForm();renderDraftTracks();renderLocalReleaseList();updateStorageMeter()}
+function renderDraftTracks(){
+  if(!$('#releaseTrackList'))return;const ts=editingRelease?.tracks||[];
+  $('#releaseTrackList').innerHTML=ts.length?ts.map((t,i)=>`<div class="release-track-row" data-draft-track="${t.id}"><span class="track-index">${i+1}</span><div class="release-track-meta"><input type="text" value="${escapeHtml(t.title)}" data-draft-title="${t.id}" aria-label="Titre du morceau"><small>${escapeHtml(t.sourceName||'Fichier audio')} <span class="tag-badge ${/\.(mp3|wav)$/i.test(t.sourceName||'')?'native':''}">${/\.mp3$/i.test(t.sourceName||'')?'ID3':/\.wav$/i.test(t.sourceName||'')?'RIFF + ID3':'Luciol'}</span></small></div><span class="release-track-duration">${fmt(t.duration||0)}</span><div class="release-track-buttons"><button type="button" data-draft-play="${t.id}" title="Écouter">▶</button><button type="button" data-draft-up="${t.id}" title="Monter">↑</button><button type="button" data-draft-down="${t.id}" title="Descendre">↓</button><button type="button" data-draft-remove="${t.id}" title="Supprimer">×</button></div></div>`).join(''):'<div class="release-track-empty">Aucun morceau ajouté.</div>';
+}
+function renderLocalReleaseList(){
+  if(!$('#localReleaseList'))return;
+  $('#localReleaseList').innerHTML=localReleaseRecords.length?localReleaseRecords.map(r=>{const cu=r.coverBlob?objectUrlFor(`manager-cover:${r.id}`,r.coverBlob):'';return `<article class="local-release-card"><div class="local-release-cover" style="${cu?`background-image:url('${cu}')`:''}"></div><div class="local-release-info"><strong>${escapeHtml(r.title)}</strong><small>${typeLabel(r.type)} · ${r.year||''} · ${(r.tracks||[]).length} morceau${(r.tracks||[]).length>1?'x':''}</small><div class="local-release-actions"><button class="btn ghost" type="button" data-edit-release="${r.id}">Modifier</button><button class="btn ghost" type="button" data-export-release="${r.id}">Exporter le pack</button><button class="btn danger" type="button" data-delete-release="${r.id}">Supprimer</button></div></div></article>`}).join(''):'<div class="release-track-empty">Aucune sortie locale. Crée ton premier album, EP ou single.</div>';
+}
+async function audioDuration(file){return new Promise(res=>{const a=document.createElement('audio'),u=URL.createObjectURL(file);a.preload='metadata';a.onloadedmetadata=()=>{const d=Number.isFinite(a.duration)?a.duration:0;URL.revokeObjectURL(u);res(d)};a.onerror=()=>{URL.revokeObjectURL(u);res(0)};a.src=u})}
+async function addReleaseAudio(files){if(!editingRelease)resetReleaseForm();for(const f of [...files]){if(!f.type.startsWith('audio/')&&!/\.(wav|mp3|ogg|flac|m4a|aac)$/i.test(f.name))continue;const d=await audioDuration(f);editingRelease.tracks.push({id:uid(),title:f.name.replace(/\.[^.]+$/,''),artist:'Luciol',sourceName:f.name,type:f.type||'audio/*',blob:f,duration:d,metadata:{artist:'Luciol',album:editingRelease.title||'',year:editingRelease.year||new Date().getFullYear(),genre:editingRelease.genre||'',copyright:editingRelease.copyright||'© Luciol',tagged:false}})}renderDraftTracks();releaseFormDirty()}
+function moveDraft(id,dir){const ts=editingRelease.tracks,i=ts.findIndex(t=>t.id===id),j=i+dir;if(i<0||j<0||j>=ts.length)return;[ts[i],ts[j]]=[ts[j],ts[i]];renderDraftTracks();releaseFormDirty()}
+async function updateStorageMeter(){if(!$('#releaseStorageMeter')||!navigator.storage?.estimate)return;try{const {usage=0,quota=0}=await navigator.storage.estimate(),mb=n=>n/1024/1024;$('#releaseStorageMeter').textContent=`Stockage local : ${mb(usage).toFixed(1)} Mo utilisés sur ${quota?mb(quota).toFixed(0)+' Mo disponibles':'quota navigateur'}.`}catch{}}
+function bytesAscii(text){return new Uint8Array([...text].map(c=>c.charCodeAt(0)&255))}
+function concatBytes(parts){const len=parts.reduce((n,p)=>n+p.length,0),out=new Uint8Array(len);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out}
+function u32be(n){return new Uint8Array([(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255])}
+function u32le(n){return new Uint8Array([n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255])}
+function synchsafe(n){return new Uint8Array([(n>>>21)&127,(n>>>14)&127,(n>>>7)&127,n&127])}
+function utf16le(text){const out=new Uint8Array(2+text.length*2+2);out[0]=255;out[1]=254;for(let i=0;i<text.length;i++){const c=text.charCodeAt(i);out[2+i*2]=c&255;out[3+i*2]=(c>>>8)&255}return out}
+function id3TextFrame(id,text){if(text===undefined||text===null||String(text)==='')return null;const payload=concatBytes([new Uint8Array([1]),utf16le(String(text))]);return concatBytes([bytesAscii(id),u32be(payload.length),new Uint8Array([0,0]),payload])}
+function id3CommentFrame(text){if(!text)return null;const payload=concatBytes([new Uint8Array([1]),bytesAscii('fra'),utf16le('Luciol'),utf16le(String(text))]);return concatBytes([bytesAscii('COMM'),u32be(payload.length),new Uint8Array([0,0]),payload])}
+async function id3PictureFrame(blob){if(!blob)return null;const image=new Uint8Array(await blob.arrayBuffer()),mime=blob.type||'image/jpeg',payload=concatBytes([new Uint8Array([0]),bytesAscii(mime),new Uint8Array([0,3,0]),image]);return concatBytes([bytesAscii('APIC'),u32be(payload.length),new Uint8Array([0,0]),payload])}
+async function buildId3Tag(meta,coverBlob){const frames=[id3TextFrame('TIT2',meta.title),id3TextFrame('TPE1',meta.artist),id3TextFrame('TPE2',meta.albumArtist||meta.artist),id3TextFrame('TALB',meta.album),id3TextFrame('TRCK',`${meta.track}/${meta.trackTotal}`),id3TextFrame('TYER',meta.year),id3TextFrame('TCON',meta.genre),id3TextFrame('TCOP',meta.copyright),id3CommentFrame(meta.comment)];const pic=await id3PictureFrame(coverBlob);if(pic)frames.push(pic);const body=concatBytes(frames.filter(Boolean));return concatBytes([bytesAscii('ID3'),new Uint8Array([3,0,0]),synchsafe(body.length),body])}
+function oldId3v2Length(bytes){if(bytes.length<10||bytes[0]!==73||bytes[1]!==68||bytes[2]!==51)return 0;const s=(bytes[6]<<21)|(bytes[7]<<14)|(bytes[8]<<7)|bytes[9];return 10+s}
+async function tagMp3(blob,meta,coverBlob){const bytes=new Uint8Array(await blob.arrayBuffer()),start=oldId3v2Length(bytes),end=bytes.length>=128&&String.fromCharCode(...bytes.slice(bytes.length-128,bytes.length-125))==='TAG'?bytes.length-128:bytes.length,tag=await buildId3Tag(meta,coverBlob);return new Blob([tag,bytes.slice(start,end)],{type:'audio/mpeg'})}
+function wavInfoChunk(meta){const values={INAM:meta.title,IART:meta.artist,IPRD:meta.album,ITRK:`${meta.track}/${meta.trackTotal}`,ICRD:String(meta.year||''),IGNR:meta.genre||'',ICOP:meta.copyright||'',ICMT:meta.comment||''};const chunks=[bytesAscii('INFO')];for(const [id,val] of Object.entries(values)){if(!val)continue;const raw=new TextEncoder().encode(String(val)+'\0'),pad=raw.length%2?new Uint8Array([0]):new Uint8Array(0);chunks.push(bytesAscii(id),u32le(raw.length),raw,pad)}const body=concatBytes(chunks),pad=body.length%2?new Uint8Array([0]):new Uint8Array(0);return concatBytes([bytesAscii('LIST'),u32le(body.length),body,pad])}
+async function tagWav(blob,meta,coverBlob){const src=new Uint8Array(await blob.arrayBuffer());if(src.length<12||String.fromCharCode(...src.slice(0,4))!=='RIFF'||String.fromCharCode(...src.slice(8,12))!=='WAVE')return blob;const kept=[src.slice(12,12)];let o=12;while(o+8<=src.length){const id=String.fromCharCode(...src.slice(o,o+4)),size=src[o+4]|(src[o+5]<<8)|(src[o+6]<<16)|(src[o+7]<<24),end=Math.min(src.length,o+8+size+(size%2));const isInfo=id==='LIST'&&o+12<=src.length&&String.fromCharCode(...src.slice(o+8,o+12))==='INFO';const isId3=id.toLowerCase()==='id3 ';if(!isInfo&&!isId3)kept.push(src.slice(o,end));o=end}const info=wavInfoChunk(meta),id3=await buildId3Tag(meta,coverBlob),id3Pad=id3.length%2?new Uint8Array([0]):new Uint8Array(0),id3Chunk=concatBytes([bytesAscii('id3 '),u32le(id3.length),id3,id3Pad]),body=concatBytes([bytesAscii('WAVE'),...kept.slice(1),info,id3Chunk]),header=concatBytes([bytesAscii('RIFF'),u32le(body.length),body]);return new Blob([header],{type:'audio/wav'})}
+function metadataForTrack(release,track,index){return {title:track.title||`Piste ${index+1}`,artist:'Luciol',albumArtist:'Luciol',album:release.title,track:index+1,trackTotal:release.tracks.length,year:release.year,genre:release.genre||'',copyright:release.copyright||'© Luciol',comment:`${typeLabel(release.type)} - Luciol`}}
+async function applyReleaseMetadata(release){for(let i=0;i<release.tracks.length;i++){const t=release.tracks[i],meta=metadataForTrack(release,t,i),name=t.sourceName||'',original=t.originalBlob||t.blob;t.originalBlob ||= original;try{if(/\.mp3$/i.test(name)||t.type==='audio/mpeg')t.blob=await tagMp3(original,meta,release.coverBlob);else if(/\.wav$/i.test(name)||t.type==='audio/wav'||t.type==='audio/x-wav')t.blob=await tagWav(original,meta,release.coverBlob);t.artist='Luciol';t.metadata={...meta,tagged:/\.(mp3|wav)$/i.test(name),taggedAt:Date.now()}}catch(err){console.warn('Metadata tagging failed',name,err);t.metadata={...meta,tagged:false,error:String(err)}}}return release}
+async function saveRelease(){
+  if(!editingRelease)return;editingRelease.title=$('#releaseTitle').value.trim();editingRelease.type=$('#releaseType').value;editingRelease.year=Number($('#releaseYear').value)||new Date().getFullYear();editingRelease.artist='Luciol';editingRelease.genre=$('#releaseGenre').value.trim();editingRelease.copyright=$('#releaseCopyright').value.trim()||'© Luciol';editingRelease.description=$('#releaseDescription').value.trim();
+  if(!editingRelease.title){toast('Ajoute un titre à la sortie.');$('#releaseTitle').focus();return}if(!editingRelease.tracks.length){toast('Ajoute au moins un morceau.');return}
+  $('#releaseSaveState').textContent='Écriture des métadonnées audio…';await applyReleaseMetadata(editingRelease);editingRelease.updatedAt=Date.now();editingRelease.createdAt ||= Date.now();try{await navigator.storage?.persist?.()}catch{}await dbPutStore(RELEASE_STORE,editingRelease);$('#releaseSaveState').textContent='Sortie enregistrée et métadonnées synchronisées.';toast('Sortie enregistrée avec métadonnées automatiques.');await loadAlbums();updateStorageMeter();resetReleaseForm(editingRelease)
+}
+async function exportReleasePack(id){let r=await dbGetStore(RELEASE_STORE,id);if(!r)return;if(!window.JSZip){toast('JSZip indisponible.');return}toast('Synchronisation des métadonnées…');r=await applyReleaseMetadata(r);await dbPutStore(RELEASE_STORE,r);const z=new JSZip(),folder=safeName(r.title);let coverPath='';if(r.coverBlob){const ext=(r.coverName.match(/\.[a-z0-9]+$/i)||['.webp'])[0];coverPath=`${folder}/cover${ext}`;z.file(coverPath,r.coverBlob)}const meta={id:safeName(r.title),title:r.title,type:r.type,typeLabel:typeLabel(r.type),year:r.year,artist:'Luciol',genre:r.genre||'',copyright:r.copyright||'© Luciol',description:r.description,cover:coverPath?coverPath.split('/').slice(1).join('/'):'',tracks:[]};for(let i=0;i<r.tracks.length;i++){const t=r.tracks[i],ext=extensionOf(t.sourceName)||'.wav',name=`${String(i+1).padStart(2,'0')}-${safeName(t.title)}${ext}`,path=`${folder}/${name}`;z.file(path,t.blob);meta.tracks.push({title:t.title,artist:'Luciol',album:r.title,track:i+1,trackTotal:r.tracks.length,year:r.year,genre:r.genre||'',copyright:r.copyright||'© Luciol',src:name,duration:fmt(t.duration||0),metadataEmbedded:!!t.metadata?.tagged})}z.file(`${folder}/release.json`,JSON.stringify(meta,null,2));const blob=await z.generateAsync({type:'blob',compression:'DEFLATE'});downloadBlob(blob,`${folder}-publication.zip`);toast('Pack de publication exporté.')}
+
+$('#newReleaseBtn').onclick=()=>resetReleaseForm();$('#resetReleaseBtn').onclick=()=>resetReleaseForm(editingRelease?.id&&localReleaseRecords.find(r=>r.id===editingRelease.id)||null);$('#saveReleaseBtn').onclick=saveRelease;
+$('#chooseCoverBtn').onclick=()=>$('#releaseCoverInput').click();$('#coverPicker').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#releaseCoverInput').click()}});$('#coverPicker').addEventListener('click',e=>{if(e.target.closest('button'))return;$('#releaseCoverInput').click()});
+$('#releaseCoverInput').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type)){toast('Utilise une image JPG, PNG ou WEBP.');return}editingRelease ||= blankRelease();editingRelease.coverBlob=f;editingRelease.coverName=f.name;if(coverPreviewUrl)URL.revokeObjectURL(coverPreviewUrl);coverPreviewUrl=URL.createObjectURL(f);$('#coverPreview').style.backgroundImage=`url('${coverPreviewUrl}')`;$('#coverPreview').classList.add('has-image');releaseFormDirty();e.target.value=''};
+$('#removeCoverBtn').onclick=()=>{if(!editingRelease)return;editingRelease.coverBlob=null;editingRelease.coverName='';if(coverPreviewUrl)URL.revokeObjectURL(coverPreviewUrl);coverPreviewUrl='';$('#coverPreview').style.backgroundImage='';$('#coverPreview').classList.remove('has-image');releaseFormDirty()};
+['#releaseTitle','#releaseType','#releaseYear','#releaseGenre','#releaseCopyright','#releaseDescription'].forEach(sel=>$(sel).addEventListener('input',releaseFormDirty));
+$('#addReleaseTracksBtn').onclick=()=>$('#releaseTracksInput').click();$('#releaseTracksDrop').onclick=()=>$('#releaseTracksInput').click();$('#releaseTracksDrop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#releaseTracksInput').click()}});$('#releaseTracksInput').onchange=e=>{addReleaseAudio(e.target.files);e.target.value=''};
+['dragenter','dragover'].forEach(ev=>$('#releaseTracksDrop').addEventListener(ev,e=>{e.preventDefault();$('#releaseTracksDrop').classList.add('drag')}));['dragleave','drop'].forEach(ev=>$('#releaseTracksDrop').addEventListener(ev,e=>{e.preventDefault();$('#releaseTracksDrop').classList.remove('drag')}));$('#releaseTracksDrop').addEventListener('drop',e=>addReleaseAudio(e.dataTransfer.files));
+$('#releaseTrackList').addEventListener('input',e=>{const id=e.target.dataset.draftTitle;if(!id)return;const t=editingRelease.tracks.find(x=>x.id===id);if(t){t.title=e.target.value;releaseFormDirty()}});
+$('#releaseTrackList').addEventListener('click',e=>{const play=e.target.dataset.draftPlay,up=e.target.dataset.draftUp,down=e.target.dataset.draftDown,rem=e.target.dataset.draftRemove;if(play){const t=editingRelease.tracks.find(x=>x.id===play);if(t){const a=$('#publicAudio');a.src=URL.createObjectURL(t.blob);a.play();$('#playerTitle').textContent=t.title;$('#playerAlbum').textContent=editingRelease.title||'Brouillon';$('#pubPlay').textContent='Ⅱ'}}if(up)moveDraft(up,-1);if(down)moveDraft(down,1);if(rem){editingRelease.tracks=editingRelease.tracks.filter(t=>t.id!==rem);renderDraftTracks();releaseFormDirty()}});
+$('#localReleaseList').addEventListener('click',async e=>{const edit=e.target.dataset.editRelease,del=e.target.dataset.deleteRelease,exp=e.target.dataset.exportRelease;if(edit){const r=await dbGetStore(RELEASE_STORE,edit);if(r){resetReleaseForm(r);scrollTo({top:0,behavior:'smooth'})}}if(exp)exportReleasePack(exp);if(del&&confirm('Supprimer cette sortie locale et ses fichiers audio ?')){await dbDeleteStore(RELEASE_STORE,del);if(editingRelease?.id===del)resetReleaseForm();await loadAlbums();updateStorageMeter();toast('Sortie supprimée.')}});
+
+async function saveProject(){
+  project.updatedAt=Date.now();if(project.name==='Sans titre'){const n=prompt('Nom du projet',project.name);if(n)project.name=n}
+  await dbPut(project);localStorage.setItem('luciol-last-project',project.id);toast('Projet sauvegardé localement.');
+}
+$('#saveProjectBtn').onclick=saveProject;
+function newProject(){
+  stopProject();project={id:uid(),name:'Sans titre',createdAt:Date.now(),updatedAt:Date.now(),tracks:[]};selectedTrackId=null;decodedCache.clear();renderStudio();location.hash='studio';
+}
+$('#newProjectBtn').onclick=newProject;$('#createProjectFromListBtn').onclick=newProject;
+async function renderProjects(){
+  let ps=[];try{ps=await dbAll()}catch{}
+  ps.sort((a,b)=>b.updatedAt-a.updatedAt);
+  $('#projectsGrid').innerHTML=ps.map(p=>`<article class="project-card">
+    <p class="eyebrow">Projet local</p><h3>${escapeHtml(p.name)}</h3><p>${(p.tracks||[]).length} piste${(p.tracks||[]).length>1?'s':''}</p><p>Modifié ${new Date(p.updatedAt).toLocaleString('fr-FR')}</p>
+    <div class="project-actions"><button class="btn tiny ghost" data-open-project="${p.id}">Ouvrir</button><button class="btn tiny danger" data-delete-project="${p.id}">Supprimer</button></div>
+  </article>`).join('')||'<div class="portal-card"><div><h2>Aucun projet sauvegardé</h2><p>Crée un projet dans le Studio puis sauvegarde-le.</p></div><a class="btn primary" href="#studio">Ouvrir le Studio</a></div>';
+}
+$('#projectsGrid').addEventListener('click',async e=>{
+  const oid=e.target.dataset.openProject;if(oid){const p=await dbGet(oid);if(p){project=p;selectedTrackId=p.tracks[0]?.id||null;decodedCache.clear();location.hash='studio';renderStudio()}}
+  const did=e.target.dataset.deleteProject;if(did&&confirm('Supprimer ce projet local ?')){await dbDelete(did);renderProjects()}
+});
+
+function fireflies(){
+  const c=$('#fireflies'),x=c.getContext('2d');let w,h,dpr,pts=[];
+  const resize=()=>{dpr=Math.min(2,devicePixelRatio||1);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;c.style.width=w+'px';c.style.height=h+'px';x.setTransform(dpr,0,0,dpr,0,0);pts=Array.from({length:Math.max(18,Math.floor(w/70))},()=>({x:Math.random()*w,y:Math.random()*h,r:.6+Math.random()*1.5,a:.1+Math.random()*.45,vx:(Math.random()-.5)*.08,vy:(Math.random()-.5)*.08,p:Math.random()*Math.PI*2}))};
+  resize();addEventListener('resize',resize);
+  const draw=t=>{x.clearRect(0,0,w,h);const alive=document.body.classList.contains('music-alive')?1.45:1;for(const p of pts){p.x+=p.vx*alive;p.y+=p.vy*alive;p.p+=.008*alive;if(p.x<-10)p.x=w+10;if(p.x>w+10)p.x=-10;if(p.y<-10)p.y=h+10;if(p.y>h+10)p.y=-10;const a=p.a*(.35+.65*(.5+.5*Math.sin(p.p)));x.beginPath();x.fillStyle=`rgba(217,255,143,${a})`;x.shadowColor='rgba(217,255,143,.8)';x.shadowBlur=10*alive;x.arc(p.x,p.y,p.r*alive,0,Math.PI*2);x.fill()}x.shadowBlur=0;requestAnimationFrame(draw)};requestAnimationFrame(draw)
+}
+fireflies();
+
+(async function init(){
+  resetReleaseForm();route();await loadAlbums();renderStudio();
+  const last=localStorage.getItem('luciol-last-project');
+  if(last){try{const p=await dbGet(last);if(p){project=p;selectedTrackId=p.tracks[0]?.id||null;renderStudio()}}catch{}}
+})();
+  </script>
+</body>
+</html>

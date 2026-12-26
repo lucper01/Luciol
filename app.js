@@ -1,0 +1,69 @@
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const audio=$('#audio');
+const types={album:'Album',ep:'EP',single:'Single'};
+const state={releases:[],tracks:[],queue:[],current:null,filter:'all',shuffle:false,repeat:0,loaded:false,visited:new Set()};
+const safeId=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(s);
+const validMedia=s=>typeof s==='string'&&/^music\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_.-]+$/.test(s)&&!s.includes('..');
+function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function button(text,cls,action,label){const b=node('button',cls,text);b.type='button';if(label)b.setAttribute('aria-label',label);b.onclick=action;return b}
+function time(n){if(!Number.isFinite(n)||n<0)return '—';const s=Math.floor(n);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function dateLabel(s){if(!s)return '';const d=new Date(s+'T12:00:00');return isNaN(d)?'':new Intl.DateTimeFormat('fr-FR',{year:'numeric',month:'long',day:'numeric'}).format(d)}
+function toast(text){const t=$('#toast');t.textContent=text;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.hidden=true,3500)}
+function cover(release,cls='cover-art'){const c=node('div',cls);if(validMedia(release?.cover)){const i=node('img');i.src=release.cover;i.alt='';i.loading='lazy';i.decoding='async';i.onerror=()=>i.remove();c.append(i)}return c}
+function parseCatalog(raw){
+ if(raw.schemaVersion!==1||!Array.isArray(raw.releases))throw new Error('Catalogue invalide');
+ const seen=new Set(),out=[];
+ for(const a of raw.releases){if(!a||!safeId(a.id)||seen.has(a.id)||typeof a.title!=='string'||!Array.isArray(a.tracks))continue;seen.add(a.id);const ids=new Set();
+ const tracks=a.tracks.filter(t=>t&&safeId(t.id)&&!ids.has(t.id)&&ids.add(t.id)&&typeof t.title==='string'&&validMedia(t.src)).map((t,index)=>({id:t.id,key:a.id+':'+t.id,releaseId:a.id,album:a.title,cover:validMedia(a.cover)?a.cover:'',title:t.title,src:t.src,duration:Math.max(0,Number(t.duration)||0),index}));
+ if(tracks.length)out.push({id:a.id,title:a.title,type:types[a.type]?a.type:'album',date:/^\d{4}-\d{2}-\d{2}$/.test(a.date)?a.date:'',description:typeof a.description==='string'?a.description:'',cover:validMedia(a.cover)?a.cover:'',tracks});
+ }return out.sort((a,b)=>b.date.localeCompare(a.date)||a.title.localeCompare(b.title,'fr'));
+}
+function makeEmpty(text){const d=node('div','empty-state');d.append(node('span','loading-light'),node('p','',text));return d}
+function releaseCard(a){const card=node('article','release-card'),link=node('a','card-link');link.href='#album/'+a.id;link.setAttribute('aria-label','Voir '+a.title);link.append(cover(a));const txt=node('div','card-text');txt.append(node('h3','',a.title),node('p','',types[a.type]+(a.date?' · '+a.date.slice(0,4):'')+' · '+a.tracks.length+' titre'+(a.tracks.length>1?'s':'')));link.append(txt);const play=button('▶','card-play',()=>playTrack(a.tracks[0],a.tracks),'Écouter '+a.title);card.append(link,play);return card}
+function filteredReleases(){const q=$('#catalogSearch').value.trim().toLocaleLowerCase('fr');let list=state.releases.filter(a=>(state.filter==='all'||a.type===state.filter)&&(!q||[a.title,a.description,...a.tracks.map(t=>t.title)].some(x=>x.toLocaleLowerCase('fr').includes(q))));const sort=$('#sortReleases').value;if(sort==='title')list.sort((a,b)=>a.title.localeCompare(b.title,'fr'));if(sort==='oldest')list.sort((a,b)=>a.date.localeCompare(b.date));return list}
+function renderCatalog(){const list=filteredReleases();$('#releaseCount').textContent=state.releases.length?list.length+' sortie'+(list.length!==1?'s':''):'Aucune sortie publiée';$('#releases').replaceChildren(...(list.length?list.map(releaseCard):[makeEmpty(state.releases.length?'Aucun résultat pour cette recherche.':'Les prochaines sorties de Luciol apparaîtront ici.')]));}
+function trackRow(t,queue,withCover=false){const row=node('div','track-row');row.dataset.key=t.key;
+ const lead=withCover?cover({cover:t.cover},'track-cover'):node('span','track-num',String(t.index+1).padStart(2,'0'));
+ const name=node('div','track-name',t.title),album=node('a','track-album',t.album);album.href='#album/'+t.releaseId;const dur=node('span','track-duration',t.duration?time(t.duration):'—');
+ const play=button('▶','track-play',()=>{if(state.current?.key===t.key){toggle()}else playTrack(t,queue)},'Écouter '+t.title);
+ row.append(lead,name,album,dur,play);return row;}
+function renderTracks(){const root=$('#allTracks');root.replaceChildren(...state.tracks.map(t=>trackRow(t,state.tracks,true)));$('#trackCount').textContent=state.tracks.length+' titre'+(state.tracks.length!==1?'s':'');$('#titres').hidden=!state.tracks.length;updatePlaying()}
+function renderAlbum(id){const a=state.releases.find(x=>x.id===id);if(!a){$('#albumDetail').hidden=true;return false}
+ const root=$('#albumContent'),back=node('a','back-link','← Discographie');back.href='#discographie';
+ const head=node('div','album-header'),info=node('div'),label=node('p','kicker',types[a.type]);const title=node('h2','album-title',a.title);title.id='albumTitle';const secs=a.tracks.reduce((n,t)=>n+t.duration,0);
+ const parts=['Luciol',dateLabel(a.date),a.tracks.length+' titre'+(a.tracks.length!==1?'s':''),secs?Math.ceil(secs/60)+' min':''].filter(Boolean);
+ info.append(label,title,node('p','album-info',parts.join(' · ')));
+ if(a.description)info.append(node('p','album-description',a.description));const actions=node('div','inline-actions');actions.append(button('▶ Écouter','button primary',()=>playTrack(a.tracks[0],a.tracks)),button('Partager','button secondary',()=>shareAlbum(a)));info.append(actions);head.append(cover(a),info);const tracks=node('div','track-list');tracks.append(...a.tracks.map(t=>trackRow(t,a.tracks)));root.replaceChildren(back,head,tracks);$('#albumDetail').hidden=false;updatePlaying();return true}
+async function shareAlbum(a){const url=new URL(location.href);url.hash='album/'+a.id;try{if(navigator.share){await navigator.share({title:a.title+' — Luciol',url:url.href});return}await navigator.clipboard.writeText(url.href);toast('Lien de l’album copié.')}catch(e){if(e.name!=='AbortError')window.prompt('Lien de l’album',url.href)}}
+function navigate(){if(!state.loaded)return;const hash=location.hash.slice(1);const id=hash.startsWith('album/')?hash.slice(6):null;const albumOpened=id&&renderAlbum(id);$('#albumDetail').hidden=!albumOpened;$('#discographie').hidden=!!albumOpened;$('#accueil').hidden=!!albumOpened;$('#titres').hidden=!!albumOpened||!state.tracks.length;$$('[data-nav]').forEach(n=>n.classList.toggle('active',n.dataset.nav===(albumOpened?'discographie':hash)));
+ if(albumOpened){document.title=state.releases.find(a=>a.id===id).title+' — Luciol';window.scrollTo(0,0)}
+ else {document.title='Luciol — Musique';const target=document.getElementById(hash==='titres'?'titres':hash==='discographie'?'discographie':'accueil');if(target&&!target.hidden)requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));if(id)toast('Cette sortie est indisponible.')}
+}
+function updatePlaying(){const active=state.current?.key;$$('.track-row').forEach(r=>{const on=r.dataset.key===active;r.classList.toggle('current',on);const b=r.querySelector('.track-play');if(b)b.textContent=on&&!audio.paused?'Ⅱ':'▶'});$('#togglePlay').textContent=audio.paused?'▶':'Ⅱ';$('#togglePlay').setAttribute('aria-label',audio.paused?'Lire':'Mettre en pause')}
+function fillNow(t){const c=$('#nowCover');c.replaceChildren();if(t.cover){const i=node('img');i.src=t.cover;i.alt='';i.onerror=()=>i.remove();c.append(i)}$('#nowTitle').textContent=t.title;$('#nowAlbum').textContent=t.album;$('#duration').textContent=t.duration?time(t.duration):'—';$('#elapsed').textContent='0:00';$('#seek').value=0;$('#player').hidden=false;document.body.classList.add('has-player');
+ if('mediaSession' in navigator&&'MediaMetadata' in window){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:'Luciol',album:t.album,artwork:t.cover?[{src:new URL(t.cover,location.href).href}]:[]})}catch{}}
+}
+async function playTrack(t,queue){if(!t||!validMedia(t.src))return;if(Array.isArray(queue)&&queue.length){state.queue=queue.slice();state.visited.clear()}state.visited.add(t.key);if(state.current?.key===t.key&&audio.src){try{await audio.play()}catch{toast('Lecture impossible pour ce fichier.')}renderQueue();return}
+ state.current=t;fillNow(t);audio.src=t.src;renderQueue();try{await audio.play()}catch(e){if(e.name!=='AbortError')toast('Lecture impossible. Vérifiez le format audio ou la connexion.')}updatePlaying()}
+function toggle(){if(!state.current){if(state.tracks.length)playTrack(state.tracks[0],state.tracks);return}if(audio.paused)audio.play().catch(()=>toast('Lecture impossible.'));else audio.pause()}
+function step(dir,auto=false){if(!state.queue.length)return;const i=state.queue.findIndex(t=>t.key===state.current?.key);if(auto&&state.repeat===2){audio.currentTime=0;audio.play().catch(()=>{});return}
+ if(dir<0&&audio.currentTime>3){audio.currentTime=0;return}
+ let next=i+dir;if(state.shuffle&&state.queue.length>1&&dir>0){let options=state.queue.filter(t=>!state.visited.has(t.key));if(!options.length){if(auto&&state.repeat===0){audio.pause();audio.currentTime=0;updatePlaying();return}state.visited.clear();state.visited.add(state.current?.key);options=state.queue.filter(t=>t.key!==state.current?.key)}playTrack(options[Math.floor(Math.random()*options.length)]);return}
+ if(next>=state.queue.length||next<0){if(state.repeat===1||!auto)next=(next+state.queue.length)%state.queue.length;else{audio.pause();audio.currentTime=0;updatePlaying();return}}
+ playTrack(state.queue[next])}
+function renderQueue(){const root=$('#queueList');$('#queueCount').textContent=state.queue.length+' titre'+(state.queue.length!==1?'s':'');root.replaceChildren(...state.queue.map(t=>trackRow(t,state.queue,true)));updatePlaying()}
+$('#togglePlay').onclick=toggle;$('#next').onclick=()=>step(1);$('#previous').onclick=()=>step(-1);$('#nowCover').onclick=()=>{if(state.current)location.hash='album/'+state.current.releaseId};
+$('#shuffle').onclick=()=>{state.shuffle=!state.shuffle;state.visited=new Set(state.current?[state.current.key]:[]);$('#shuffle').setAttribute('aria-pressed',String(state.shuffle));toast(state.shuffle?'Lecture aléatoire activée':'Lecture aléatoire désactivée')};
+$('#repeat').onclick=()=>{state.repeat=(state.repeat+1)%3;$('#repeat').textContent=state.repeat===2?'↻¹':'↻';const text=['Répétition désactivée','Répéter la file','Répéter le titre'][state.repeat];$('#repeat').title=text;$('#repeat').setAttribute('aria-label',text);$('#repeat').setAttribute('aria-pressed',String(!!state.repeat));toast(text)};
+$('#seek').oninput=e=>{if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=Number(e.target.value)/1000*audio.duration};
+audio.addEventListener('timeupdate',()=>{$('#elapsed').textContent=time(audio.currentTime);if(Number.isFinite(audio.duration)&&audio.duration>0){$('#duration').textContent=time(audio.duration);$('#seek').value=1000*audio.currentTime/audio.duration}});
+audio.addEventListener('loadedmetadata',()=>$('#duration').textContent=time(audio.duration));audio.addEventListener('play',updatePlaying);audio.addEventListener('pause',updatePlaying);audio.addEventListener('ended',()=>step(1,true));audio.addEventListener('error',()=>{if(state.current){updatePlaying();toast('Le fichier audio est indisponible.')}});
+try{const v=localStorage.getItem('luciol-volume');if(v!==null)$('#volume').value=v}catch{}audio.volume=Number($('#volume').value);
+$('#volume').oninput=e=>{audio.volume=Number(e.target.value);try{localStorage.setItem('luciol-volume',e.target.value)}catch{}};
+$('#queueToggle').onclick=()=>{renderQueue();$('#queueDialog').showModal();$('#queueToggle').setAttribute('aria-expanded','true')};$('#closeQueue').onclick=()=>$('#queueDialog').close();$('#queueDialog').addEventListener('close',()=>$('#queueToggle').setAttribute('aria-expanded','false'));$('#queueDialog').addEventListener('click',e=>{if(e.target===$('#queueDialog'))$('#queueDialog').close()});
+$('#playAll').onclick=()=>state.tracks.length&&playTrack(state.tracks[0],state.tracks);
+if('mediaSession' in navigator){for(const [action,handler] of Object.entries({play:()=>audio.play(),pause:()=>audio.pause(),previoustrack:()=>step(-1),nexttrack:()=>step(1),seekto:e=>{if(Number.isFinite(e.seekTime))audio.currentTime=e.seekTime}})){try{navigator.mediaSession.setActionHandler(action,handler)}catch{}}}
+$('#catalogSearch').oninput=renderCatalog;$('#sortReleases').onchange=renderCatalog;$('#releaseTypes').addEventListener('click',e=>{const b=e.target.closest('button[data-type]');if(!b)return;state.filter=b.dataset.type;$$('#releaseTypes button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderCatalog()});
+window.addEventListener('hashchange',navigate);$('#year').textContent=new Date().getFullYear();
+(async()=>{try{const r=await fetch('catalog.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);state.releases=parseCatalog(await r.json());state.tracks=state.releases.flatMap(a=>a.tracks);state.loaded=true;renderCatalog();renderTracks();$('#catalogControls').hidden=!state.releases.length;$('#releaseTypes').hidden=!state.releases.length;const recent=state.releases[0];if(recent){$('#heroListen').hidden=false;$('#heroListen').onclick=()=>playTrack(recent.tracks[0],recent.tracks);if(recent.cover){const h=$('#heroArt'),img=node('img');img.src=recent.cover;img.alt='';img.onerror=()=>{img.remove();h.classList.remove('has-cover')};h.append(img);h.classList.add('has-cover')}}navigate()}catch(e){$('#releaseCount').textContent='Catalogue indisponible';$('#releases').replaceChildren(makeEmpty('Impossible de charger la discographie. Réessayez dans quelques instants.'));console.error(e)}})();
